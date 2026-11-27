@@ -91,14 +91,19 @@ AUTO_ECOLE_G11/
 
 Installer **XAMPP** (ou WAMP) afin de disposer d'Apache, de PHP 8 et de MySQL.
 
-### 2. Placer le projet
+### 2. Emplacement du projet
 
-Copier ou cloner le dossier `AUTO_ECOLE_G11` dans le répertoire web du
-serveur, par exemple :
+Sur le poste de développement, le projet se trouve dans :
 
 ```
-C:\xampp\htdocs\AUTO_ECOLE_G11
+C:\Users\user\auto11\AUTO_ECOLE_G11
 ```
+
+Il n'est volontairement **pas** placé dans `C:\xampp\htdocs`. L'application
+est servie par le serveur web intégré de PHP (voir l'étape 5 ci-dessous),
+ce qui évite de dépendre d'Apache. phpMyAdmin reste utilisable normalement :
+il dialogue directement avec MySQL et n'a pas besoin que le projet soit dans
+`htdocs`.
 
 ### 3. Créer la base de données
 
@@ -122,11 +127,29 @@ identifiants propres à chaque poste de travail.
 
 ### 5. Lancer l'application
 
-Ouvrir dans le navigateur :
+Démarrer **MySQL** depuis le panneau de contrôle XAMPP, puis lancer le
+serveur intégré de PHP depuis la racine du projet :
 
 ```
-http://localhost/AUTO_ECOLE_G11/public/
+C:\xampp\php\php.exe -S localhost:8000 -t public
 ```
+
+Ouvrir ensuite dans le navigateur :
+
+```
+http://localhost:8000/
+```
+
+> **Variante avec Apache.** Si l'on préfère passer par Apache, créer une
+> jonction depuis `htdocs` vers le projet (commande à lancer une seule fois,
+> sans droits administrateur) :
+>
+> ```
+> New-Item -ItemType Junction -Path C:\xampp\htdocs\AUTO_ECOLE_G11 -Target C:\Users\user\auto11\AUTO_ECOLE_G11
+> ```
+>
+> L'application est alors accessible sur
+> `http://localhost/AUTO_ECOLE_G11/public/`.
 
 ---
 

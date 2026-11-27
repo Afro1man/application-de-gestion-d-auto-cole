@@ -102,9 +102,32 @@ gestion de l'auto-école ; ils peuvent être modifiés à tout moment.
 - **MariaDB** 10.4.32 — les contraintes `CHECK` sont bien prises en charge
   (disponibles depuis MariaDB 10.2)
 
-Le projet se trouve hors du dossier `htdocs`. Deux possibilités pour le
-lancer :
+### Emplacement du projet
 
-1. Utiliser le serveur intégré de PHP depuis le dossier du projet :
-   `C:\xampp\php\php.exe -S localhost:8000 -t public`
-2. Copier ou lier le projet dans `C:\xampp\htdocs\` puis démarrer Apache.
+Le projet est installé dans :
+
+```
+C:\Users\user\auto11\AUTO_ECOLE_G11
+```
+
+Il a d'abord été créé dans `C:\l3\IHM\AUTO_ECOLE_G11`, puis déplacé ici à la
+demande du groupe le 27 novembre 2026, avec son dépôt Git et son historique.
+
+Le dossier `C:\xampp\htdocs` n'est pas utilisé : l'application est servie par
+le serveur web intégré de PHP.
+
+```
+C:\xampp\php\php.exe -S localhost:8000 -t public
+```
+
+phpMyAdmin (`http://localhost/phpmyadmin`) reste disponible pour administrer
+la base de données : il dialogue directement avec MySQL et ne dépend pas de
+l'emplacement du projet.
+
+Si l'on souhaite malgré tout passer par Apache, une jonction depuis `htdocs`
+vers le dossier du projet suffit ; elle se crée sans droits administrateur et
+évite de dupliquer les fichiers :
+
+```
+New-Item -ItemType Junction -Path C:\xampp\htdocs\AUTO_ECOLE_G11 -Target C:\Users\user\auto11\AUTO_ECOLE_G11
+```

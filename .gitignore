@@ -1,0 +1,45 @@
+# ---------------------------------------------------------------------------
+# Fichiers et dossiers ignores par Git — Projet AUTO_ECOLE_G11
+# ---------------------------------------------------------------------------
+
+# Configuration locale contenant les identifiants de la base de donnees.
+# Seul config.example.php est versionne ; chaque developpeur copie ce
+# fichier en config.php et y met ses propres parametres.
+/config/config.php
+
+# Fichiers generes a l'execution (journaux, caches, recus PDF, uploads...)
+/storage/*
+!/storage/.gitkeep
+!/storage/logs/
+/storage/logs/*
+!/storage/logs/.gitkeep
+
+# Journaux divers
+*.log
+
+# Variables d'environnement
+.env
+.env.local
+
+# Dependances eventuelles
+/vendor/
+/node_modules/
+
+# Sauvegardes de la base de donnees
+*.sql.bak
+/database/dumps/
+
+# Fichiers temporaires des editeurs
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# Fichiers systeme
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store

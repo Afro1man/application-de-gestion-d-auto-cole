@@ -162,13 +162,42 @@ http://localhost:8000/
 
 ---
 
+## Comptes de démonstration
+
+Le jeu de données de test crée 43 comptes. **Tous utilisent le même mot de
+passe** : `Auto2026!`
+
+| Rôle | Exemple de login |
+|---|---|
+| Gérant | `gerant.malik` |
+| Secrétaire | `secretaire.mariam`, `secretaire.fati` |
+| Moniteur | `ali.issoufou`, `hadiza.diallo`, … (20 comptes) |
+| Candidat | `mariama.hama`, `boubacar.abdou`, … (20 comptes) |
+
+Le compte `sani.bello` est volontairement **désactivé** : il sert à vérifier
+qu'un compte inactif ne peut pas se connecter.
+
+Quelques candidats illustrent chaque règle de gestion :
+
+| Candidat | Situation | Démontre |
+|---|---|---|
+| Mariama Hama | code obtenu, 20 h faites, soldée | peut passer la conduite |
+| Boubacar Abdou | code obtenu, 20 h faites, solde de 50 000 FCFA | blocage par la règle n° 4 |
+| Amina Garba | code obtenu, soldée, 8 h sur 20 | blocage par la règle n° 2 |
+| Kadidja Maiga | 20 h faites, soldée, pas encore le code | blocage par la règle n° 2 |
+| Safia Ibrahim | code et conduite obtenus | formation terminée |
+
+---
+
 ## Avancement de la réalisation
 
 - [x] **Étape 1** — Arborescence des dossiers et fichiers de base
 - [x] **Étape 2** — Script SQL de création de la base (`creation.sql`) :
       11 tables, clés primaires et étrangères, `NOT NULL`, `UNIQUE`,
       contraintes `CHECK`, normalisation en 3FN, données de référence
-- [ ] **Étape 3** — Jeu de données de test (`donnees_test.sql`)
+- [x] **Étape 3** — Jeu de données de test (`donnees_test.sql`) :
+      43 utilisateurs, 24 candidats, 20 moniteurs, 20 véhicules,
+      75 séances, 320 présences, 42 paiements, 20 examens, 24 résultats
 - [ ] **Étape 4** — Connexion PHP/PDO (`config/database.php`)
 - [ ] **Étape 5** — Routeur MVC et contrôleur de base
 - [ ] **Étape 6** — Authentification et gestion des rôles

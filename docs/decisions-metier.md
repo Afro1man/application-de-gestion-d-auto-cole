@@ -210,6 +210,29 @@ Une contrainte `CHECK` ne peut pas appeler `CURDATE()`, qui n'est pas
 déterministe. La base garantit seulement que la date de naissance précède la
 date d'inscription. L'âge minimum sera validé côté serveur.
 
+### Note sur le jeu de données de test
+
+Les volumes de `database/donnees_test.sql` dépassent le minimum de 20
+enregistrements par table principale : 43 utilisateurs, 24 candidats,
+20 moniteurs, 20 véhicules, 75 séances, 320 présences, 42 paiements,
+20 examens et 24 résultats.
+
+Deux choix méritent d'être signalés :
+
+- **Vingt moniteurs pour vingt-quatre candidats** n'est pas réaliste pour une
+  auto-école de cette taille. Ce volume répond à l'exigence de 20
+  enregistrements par table principale posée par le cahier des charges.
+- **Les séances de moto durent 3 heures** et celles de voiture 2 heures.
+  Sans cela, atteindre 15 ou 20 heures de conduite aurait demandé des
+  dizaines de séances par candidat et le fichier serait devenu illisible.
+  Les durées par défaut de la table `Configuration` (60 et 120 minutes)
+  restent les valeurs proposées à la saisie.
+
+Le jeu de données a été contrôlé après chargement : aucun chevauchement
+d'horaire pour un moniteur, un véhicule ou un candidat, aucun véhicule
+employé pour une catégorie qui n'est pas la sienne, aucun véhicule
+indisponible planifié, et aucun examen de conduite passé sans le code.
+
 ### Remarque sur les identifiants de connexion
 
 La collation `utf8mb4_unicode_ci` étant insensible à la casse, `gerant.test`

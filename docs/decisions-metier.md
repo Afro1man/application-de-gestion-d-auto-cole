@@ -131,3 +131,88 @@ vers le dossier du projet suffit ; elle se crée sans droits administrateur et
 ```
 New-Item -ItemType Junction -Path C:\xampp\htdocs\AUTO_ECOLE_G11 -Target C:\Users\user\auto11\AUTO_ECOLE_G11
 ```
+
+---
+
+## 7. Arbitrage sur la 3FN : la colonne `Seance.id_candidat`
+
+Le cahier des charges demande **à la fois** la normalisation en 3FN et une
+colonne `id_candidat` dans la table `Seance`. Ces deux exigences se
+contredisent, et il a fallu trancher.
+
+**Décision du groupe** : une séance de code **comme** une séance de conduite
+peut réunir plusieurs candidats (par exemple deux candidats qui alternent au
+volant sur la même heure).
+
+**Conséquence** : la liste des participants d'une séance est une relation
+« plusieurs à plusieurs » entre `Seance` et `Candidat`. C'est la table
+`Presence` qui la porte. Conserver en plus `id_candidat` dans `Seance`
+aurait créé :
+
+- soit une seconde source de vérité contradictoire avec `Presence` ;
+- soit, pour une séance individuelle, la dépendance transitive
+  `Presence.id_seance → Seance.id_candidat`, ce qui viole précisément la 3FN
+  exigée par ailleurs.
+
+**La colonne `id_candidat` a donc été retirée de `Seance`.** L'inscription
+d'un candidat à une séance se matérialise par une ligne dans `Presence` ;
+la colonne `present` de cette même ligne indique ensuite s'il s'est
+effectivement présenté (`NULL` tant que le moniteur n'a pas fait l'appel).
+
+Le nombre de tables reste de **11** : les 10 demandées plus `Configuration`,
+imposée par la règle de gestion n° 3.
+
+### Deux colonnes ajoutées au modèle du cahier des charges
+
+| Colonne ajoutée | Raison |
+|---|---|
+| `CategoriePermis.frais_formation_defaut` | Tarif proposé automatiquement à l'inscription. Il dépend uniquement de la catégorie, donc sa place est bien dans cette table : la 3FN est respectée. `Candidat.frais_formation` garde le montant réellement convenu. |
+| `Candidat.id_utilisateur` et `Moniteur.id_utilisateur` | Lien facultatif vers le compte de connexion. Sans lui, impossible qu'un moniteur voie « son » planning ou qu'un candidat consulte « son » dossier, alors que le cahier des charges l'exige. |
+
+---
+
+## 8. Ce que la base de données ne peut pas vérifier seule
+
+Les tests exécutés sur MariaDB (voir `database/tests_contraintes.sql`) ont
+mis en évidence trois limites. Ces contrôles devront donc être écrits en PHP,
+côté serveur.
+
+### Les chevauchements partiels d'horaires
+
+Les contraintes `UNIQUE (id_moniteur, date, heure_debut)` et
+`UNIQUE (id_vehicule, date, heure_debut)` interdisent deux séances qui
+**commencent** au même moment. Elles n'interceptent pas une séance de
+09h30-10h30 qui empiète sur une séance de 09h00-10h00 : le test l'a bien
+confirmé, les deux séances ont été acceptées.
+
+La règle de gestion n° 1 exige donc un contrôle en PHP, avant tout
+enregistrement, du type :
+
+```sql
+SELECT COUNT(*) FROM Seance
+WHERE id_moniteur = ? AND `date` = ?
+  AND heure_debut < ? AND heure_fin > ?;
+```
+
+Le même contrôle s'applique au véhicule et, via `Presence`, aux candidats.
+
+### Le seuil d'admission et l'éligibilité aux examens
+
+Une contrainte `CHECK` ne peut pas interroger une autre table. La base
+vérifie seulement que la note est comprise entre 0 et 20. Le seuil
+d'admission (12), la vérification du code obtenu, le décompte des heures de
+conduite et le contrôle du solde (règles n° 2 et n° 4) relèvent tous du code
+PHP.
+
+### L'âge minimum du candidat
+
+Une contrainte `CHECK` ne peut pas appeler `CURDATE()`, qui n'est pas
+déterministe. La base garantit seulement que la date de naissance précède la
+date d'inscription. L'âge minimum sera validé côté serveur.
+
+### Remarque sur les identifiants de connexion
+
+La collation `utf8mb4_unicode_ci` étant insensible à la casse, `gerant.test`
+et `Gerant.Test` sont considérés comme le **même** login : le test a bien
+rejeté le second. C'est le comportement souhaité, il évite deux comptes
+qui ne se distinguent que par une majuscule.

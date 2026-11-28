@@ -114,6 +114,15 @@ SOURCE database/creation.sql;
 SOURCE database/donnees_test.sql;
 ```
 
+Pour contrôler que toutes les contraintes d'intégrité sont bien appliquées,
+on peut rejouer la suite de tests. Elle tente volontairement d'insérer des
+données invalides, affiche les erreurs attendues, puis annule tout par un
+`ROLLBACK` : la base n'est pas modifiée.
+
+```
+C:\xampp\mysql\bin\mysql.exe -u root --force < database/tests_contraintes.sql
+```
+
 ### 4. Configurer la connexion
 
 Copier le modèle de configuration et y renseigner ses identifiants MySQL :
@@ -156,7 +165,9 @@ http://localhost:8000/
 ## Avancement de la réalisation
 
 - [x] **Étape 1** — Arborescence des dossiers et fichiers de base
-- [ ] **Étape 2** — Script SQL de création de la base (`creation.sql`)
+- [x] **Étape 2** — Script SQL de création de la base (`creation.sql`) :
+      11 tables, clés primaires et étrangères, `NOT NULL`, `UNIQUE`,
+      contraintes `CHECK`, normalisation en 3FN, données de référence
 - [ ] **Étape 3** — Jeu de données de test (`donnees_test.sql`)
 - [ ] **Étape 4** — Connexion PHP/PDO (`config/database.php`)
 - [ ] **Étape 5** — Routeur MVC et contrôleur de base

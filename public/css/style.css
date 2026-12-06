@@ -1,0 +1,727 @@
+/* =======================================================================
+   Habillage de l'application — AUTO_ECOLE_G11
+   -----------------------------------------------------------------------
+   Feuille de style du projet, posée par-dessus Bootstrap 5.
+   Bootstrap fournit la grille, les composants et le comportement
+   responsive ; ce fichier fournit l'identité visuelle : surfaces claires,
+   traits fins, coins arrondis, ombres discrètes et un seul accent de
+   couleur. Rien n'est chargé depuis internet : l'application garde la
+   même apparence hors connexion.
+
+   Plan du fichier
+     1. Jetons de style (couleurs, rayons, ombres) et mode sombre
+     2. Base de la page
+     3. Mise en page : menu latéral, barre supérieure, contenu
+     4. Composants : cartes, tuiles de chiffres, tableaux, étiquettes
+     5. Boutons, formulaires et messages
+     6. Accessibilité et impression
+
+   Groupe n° 11 — Djibo Tahirou Mariam, Saley Issa Abdoul Malik
+   ======================================================================= */
+
+/* -----------------------------------------------------------------------
+   1. Jetons de style
+   Toutes les couleurs du projet sont déclarées ici une seule fois. Changer
+   une seule ligne suffit donc à modifier l'ensemble de l'application, et
+   le mode sombre se contente de redéfinir les mêmes jetons.
+   -------------------------------------------------------------------- */
+:root {
+    --ae-rayon-xs: 8px;
+    --ae-rayon-sm: 10px;
+    --ae-rayon: 14px;
+    --ae-rayon-lg: 18px;
+
+    --ae-fond: #fafaf9;
+    --ae-surface: #ffffff;
+    --ae-surface-douce: #f5f5f4;
+    --ae-trait: #e7e5e4;
+    --ae-trait-fort: #d6d3d1;
+
+    --ae-texte: #1c1917;
+    --ae-texte-moyen: #57534e;
+    --ae-texte-doux: #8a857f;
+
+    --ae-accent: #ea580c;
+    --ae-accent-fort: #c2410c;
+    --ae-accent-fond: #fff7ed;
+    --ae-accent-trait: #fed7aa;
+
+    --ae-succes: #15803d;
+    --ae-succes-fond: #f0fdf4;
+    --ae-danger: #b91c1c;
+    --ae-danger-fond: #fef2f2;
+    --ae-info: #1d4ed8;
+    --ae-info-fond: #eff6ff;
+
+    --ae-ombre-1: 0 1px 2px rgba(28, 25, 23, 0.05);
+    --ae-ombre-2: 0 1px 2px rgba(28, 25, 23, 0.05),
+                  0 14px 30px -22px rgba(28, 25, 23, 0.35);
+
+    --ae-largeur-menu: 268px;
+    --ae-transition: 160ms ease;
+
+    /* Quelques variables de Bootstrap sont réalignées sur nos jetons pour
+       que ses composants (tableaux, alertes, cartes) suivent l'habillage. */
+    --bs-body-bg: var(--ae-fond);
+    --bs-body-color: var(--ae-texte);
+    --bs-border-color: var(--ae-trait);
+    --bs-border-radius: var(--ae-rayon-sm);
+    --bs-link-color: var(--ae-accent-fort);
+    --bs-link-hover-color: var(--ae-accent);
+    --bs-emphasis-color: var(--ae-texte);
+    --bs-secondary-color: var(--ae-texte-moyen);
+}
+
+[data-bs-theme="dark"] {
+    --ae-fond: #0c0a09;
+    --ae-surface: #1c1917;
+    --ae-surface-douce: #262320;
+    --ae-trait: #2e2a27;
+    --ae-trait-fort: #3f3a35;
+
+    --ae-texte: #fafaf9;
+    --ae-texte-moyen: #c4bfb9;
+    --ae-texte-doux: #9a938c;
+
+    --ae-accent: #fb923c;
+    --ae-accent-fort: #fdba74;
+    --ae-accent-fond: rgba(234, 88, 12, 0.14);
+    --ae-accent-trait: rgba(234, 88, 12, 0.35);
+
+    --ae-succes: #4ade80;
+    --ae-succes-fond: rgba(34, 197, 94, 0.12);
+    --ae-danger: #fca5a5;
+    --ae-danger-fond: rgba(239, 68, 68, 0.12);
+    --ae-info: #93c5fd;
+    --ae-info-fond: rgba(59, 130, 246, 0.12);
+
+    --ae-ombre-1: 0 1px 2px rgba(0, 0, 0, 0.5);
+    --ae-ombre-2: 0 1px 2px rgba(0, 0, 0, 0.5),
+                  0 16px 34px -24px rgba(0, 0, 0, 0.9);
+}
+
+/* -----------------------------------------------------------------------
+   2. Base de la page
+   -------------------------------------------------------------------- */
+body {
+    background-color: var(--ae-fond);
+    color: var(--ae-texte);
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Inter,
+                 Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    /* Lissage des caractères accentués, très présents en français. */
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, h5 {
+    color: var(--ae-texte);
+    font-weight: 600;
+    letter-spacing: -0.015em;
+}
+
+a {
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.ae-icone {
+    flex: 0 0 auto;
+    vertical-align: -0.17em;
+}
+
+/* -----------------------------------------------------------------------
+   3. Mise en page
+   -------------------------------------------------------------------- */
+.ae-cadre {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* --- Menu latéral ---------------------------------------------------- */
+.ae-menu {
+    /* Largeur du tiroir sur téléphone : la valeur par défaut de Bootstrap
+       (400 px) dépasse la largeur des petits écrans, ce qui rejetait le
+       bord droit du menu hors de l'affichage. */
+    --bs-offcanvas-width: min(300px, 85vw);
+
+    background-color: var(--ae-surface);
+    border-right: 1px solid var(--ae-trait);
+}
+
+.ae-menu-corps {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.25rem 1rem;
+}
+
+@media (min-width: 992px) {
+    .ae-menu {
+        flex: 0 0 var(--ae-largeur-menu);
+        width: var(--ae-largeur-menu);
+        /* Le menu reste visible pendant que le contenu défile. */
+        position: sticky;
+        top: 0;
+        height: 100vh;
+    }
+
+    .ae-menu-corps {
+        height: 100%;
+        overflow-y: auto;
+    }
+}
+
+.ae-marque {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.35rem 0.4rem;
+    color: inherit;
+}
+
+.ae-marque:hover {
+    text-decoration: none;
+}
+
+.ae-marque-sigle {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--ae-rayon-sm);
+    background-image: linear-gradient(140deg, var(--ae-accent), var(--ae-accent-fort));
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    box-shadow: var(--ae-ombre-1);
+}
+
+.ae-marque-texte {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+}
+
+.ae-marque-nom {
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+.ae-marque-detail {
+    color: var(--ae-texte-doux);
+    font-size: 0.78rem;
+}
+
+.ae-navigation-titre {
+    margin: 0 0 0.4rem 0.55rem;
+    color: var(--ae-texte-doux);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.ae-navigation-liste {
+    list-style: none;
+    margin: 0 0 1.1rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.ae-lien {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: var(--ae-rayon-sm);
+    color: var(--ae-texte-moyen);
+    font-weight: 500;
+    transition: background-color var(--ae-transition), color var(--ae-transition);
+}
+
+.ae-lien:hover {
+    background-color: var(--ae-surface-douce);
+    color: var(--ae-texte);
+    text-decoration: none;
+}
+
+.ae-lien.active {
+    background-color: var(--ae-accent-fond);
+    color: var(--ae-accent-fort);
+    font-weight: 600;
+}
+
+.ae-lien.active .ae-icone {
+    color: var(--ae-accent);
+}
+
+.ae-lien-inactif {
+    color: var(--ae-texte-doux);
+    cursor: default;
+}
+
+.ae-lien-inactif:hover {
+    background-color: transparent;
+    color: var(--ae-texte-doux);
+}
+
+.ae-etiquette {
+    margin-left: auto;
+    padding: 0.08rem 0.42rem;
+    border: 1px solid var(--ae-trait);
+    border-radius: 999px;
+    color: var(--ae-texte-doux);
+    font-size: 0.68rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ae-menu-pied {
+    margin-top: auto;
+    padding: 0.8rem 0.85rem;
+    border: 1px solid var(--ae-trait);
+    border-radius: var(--ae-rayon);
+    background-color: var(--ae-surface-douce);
+    color: var(--ae-texte-moyen);
+    font-size: 0.78rem;
+}
+
+/* --- Colonne principale --------------------------------------------- */
+.ae-colonne {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0; /* évite qu'un tableau large ne déborde de la page */
+}
+
+.ae-barre {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.7rem 1.25rem;
+    border-bottom: 1px solid var(--ae-trait);
+    /* Fond légèrement translucide et flouté : la barre se détache du
+       contenu qui défile dessous sans l'occulter complètement. */
+    background-color: color-mix(in srgb, var(--ae-surface) 82%, transparent);
+    backdrop-filter: blur(10px);
+}
+
+/* Repli pour les navigateurs sans color-mix : fond opaque. */
+@supports not (background-color: color-mix(in srgb, white 50%, transparent)) {
+    .ae-barre {
+        background-color: var(--ae-surface);
+    }
+}
+
+.ae-barre-titre {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    font-size: 0.875rem;
+}
+
+.ae-barre-nom {
+    color: var(--ae-texte-doux);
+    white-space: nowrap;
+}
+
+.ae-barre-separateur {
+    color: var(--ae-trait-fort);
+}
+
+.ae-barre-page {
+    overflow: hidden;
+    color: var(--ae-texte);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ae-contenu {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 1180px;
+    padding: 1.75rem 1.25rem 2.5rem;
+}
+
+.ae-entete-page {
+    margin-bottom: 1.5rem;
+}
+
+.ae-titre {
+    margin-bottom: 0.25rem;
+    font-size: clamp(1.4rem, 1.1rem + 1.1vw, 1.85rem);
+    font-weight: 650;
+}
+
+.ae-sous-titre {
+    margin-bottom: 0;
+    color: var(--ae-texte-doux);
+}
+
+.ae-pied {
+    padding: 1.25rem;
+    border-top: 1px solid var(--ae-trait);
+    color: var(--ae-texte-moyen);
+    font-size: 0.8rem;
+}
+
+.ae-pied-discret {
+    color: var(--ae-texte-doux);
+}
+
+/* -----------------------------------------------------------------------
+   4. Composants
+   -------------------------------------------------------------------- */
+
+/* --- Carte ----------------------------------------------------------- */
+.ae-carte {
+    height: 100%;
+    padding: 1.15rem 1.25rem;
+    border: 1px solid var(--ae-trait);
+    border-radius: var(--ae-rayon);
+    background-color: var(--ae-surface);
+    box-shadow: var(--ae-ombre-1);
+}
+
+.ae-carte-titre {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.9rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.ae-carte-titre .ae-icone {
+    color: var(--ae-accent);
+}
+
+/* Carte cliquable : léger soulèvement au survol, sans animation brusque. */
+.ae-carte-lien {
+    display: block;
+    color: inherit;
+    transition: border-color var(--ae-transition), box-shadow var(--ae-transition),
+                transform var(--ae-transition);
+}
+
+.ae-carte-lien:hover {
+    border-color: var(--ae-accent-trait);
+    box-shadow: var(--ae-ombre-2);
+    text-decoration: none;
+    transform: translateY(-2px);
+}
+
+/* --- Tuile de chiffre ------------------------------------------------ */
+.ae-tuile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    height: 100%;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--ae-trait);
+    border-radius: var(--ae-rayon);
+    background-color: var(--ae-surface);
+    box-shadow: var(--ae-ombre-1);
+}
+
+.ae-tuile-intitule {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--ae-texte-doux);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.ae-tuile-valeur {
+    font-size: 1.75rem;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    /* Chiffres de largeur fixe : les colonnes restent alignées. */
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+}
+
+.ae-tuile-detail {
+    color: var(--ae-texte-doux);
+    font-size: 0.8rem;
+}
+
+/* --- Tableau --------------------------------------------------------- */
+.ae-tableau {
+    width: 100%;
+    margin-bottom: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.ae-tableau th {
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--ae-trait);
+    background-color: var(--ae-surface-douce);
+    color: var(--ae-texte-doux);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.ae-tableau td {
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--ae-trait);
+    vertical-align: middle;
+}
+
+.ae-tableau tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.ae-tableau tbody tr:hover td {
+    background-color: var(--ae-surface-douce);
+}
+
+.ae-nombre {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* Conteneur arrondi autour d'un tableau, avec défilement horizontal
+   sur petit écran plutôt qu'un débordement de la page. */
+.ae-tableau-cadre {
+    overflow-x: auto;
+    border: 1px solid var(--ae-trait);
+    border-radius: var(--ae-rayon);
+    background-color: var(--ae-surface);
+    box-shadow: var(--ae-ombre-1);
+}
+
+/* --- Pastilles d'état ------------------------------------------------ */
+.ae-pastille {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.14rem 0.55rem;
+    border: 1px solid var(--ae-trait);
+    border-radius: 999px;
+    background-color: var(--ae-surface-douce);
+    color: var(--ae-texte-moyen);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ae-pastille-succes {
+    border-color: transparent;
+    background-color: var(--ae-succes-fond);
+    color: var(--ae-succes);
+}
+
+.ae-pastille-accent {
+    border-color: var(--ae-accent-trait);
+    background-color: var(--ae-accent-fond);
+    color: var(--ae-accent-fort);
+}
+
+.ae-pastille-danger {
+    border-color: transparent;
+    background-color: var(--ae-danger-fond);
+    color: var(--ae-danger);
+}
+
+.ae-pastille-info {
+    border-color: transparent;
+    background-color: var(--ae-info-fond);
+    color: var(--ae-info);
+}
+
+/* --- Barre de progression -------------------------------------------- */
+.ae-jauge {
+    overflow: hidden;
+    height: 6px;
+    border-radius: 999px;
+    background-color: var(--ae-surface-douce);
+}
+
+.ae-jauge-remplissage {
+    height: 100%;
+    border-radius: 999px;
+    background-image: linear-gradient(90deg, var(--ae-accent), var(--ae-accent-fort));
+}
+
+/* --- Liste de définitions (fiches) ---------------------------------- */
+.ae-definitions {
+    margin: 0;
+}
+
+.ae-definitions > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--ae-trait);
+}
+
+.ae-definitions > div:last-child {
+    border-bottom: 0;
+}
+
+.ae-definitions dt {
+    color: var(--ae-texte-doux);
+    font-weight: 500;
+}
+
+.ae-definitions dd {
+    margin: 0;
+    font-weight: 550;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+/* -----------------------------------------------------------------------
+   5. Boutons, formulaires et messages
+   -------------------------------------------------------------------- */
+.ae-bouton-icone {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--ae-trait);
+    border-radius: var(--ae-rayon-sm);
+    background-color: var(--ae-surface);
+    color: var(--ae-texte-moyen);
+    transition: background-color var(--ae-transition), color var(--ae-transition),
+                border-color var(--ae-transition);
+}
+
+.ae-bouton-icone:hover {
+    background-color: var(--ae-surface-douce);
+    color: var(--ae-texte);
+}
+
+/* Une seule des deux icônes du bouton de thème est visible à la fois. */
+[data-bs-theme="light"] .ae-icone-sombre,
+[data-bs-theme="dark"] .ae-icone-clair {
+    display: none;
+}
+
+.btn {
+    --bs-btn-border-radius: var(--ae-rayon-sm);
+    --bs-btn-font-weight: 550;
+    --bs-btn-padding-x: 0.95rem;
+    --bs-btn-padding-y: 0.45rem;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--ae-accent);
+    --bs-btn-border-color: var(--ae-accent);
+    --bs-btn-hover-bg: var(--ae-accent-fort);
+    --bs-btn-hover-border-color: var(--ae-accent-fort);
+    --bs-btn-active-bg: var(--ae-accent-fort);
+    --bs-btn-active-border-color: var(--ae-accent-fort);
+    --bs-btn-color: #fff;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-color: #fff;
+    --bs-btn-disabled-bg: var(--ae-accent);
+    --bs-btn-disabled-border-color: var(--ae-accent);
+    box-shadow: var(--ae-ombre-1);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--ae-texte-moyen);
+    --bs-btn-border-color: var(--ae-trait-fort);
+    --bs-btn-hover-bg: var(--ae-surface-douce);
+    --bs-btn-hover-border-color: var(--ae-trait-fort);
+    --bs-btn-hover-color: var(--ae-texte);
+}
+
+.ae-messages {
+    margin-bottom: 1.25rem;
+}
+
+.ae-alerte {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    border-radius: var(--ae-rayon-sm);
+    font-size: 0.9rem;
+}
+
+/* -----------------------------------------------------------------------
+   6. Accessibilité et impression
+   -------------------------------------------------------------------- */
+
+/* Lien de saut, visible seulement lorsqu'il reçoit le focus clavier. */
+.ae-saut-contenu {
+    position: absolute;
+    left: -9999px;
+    z-index: 2000;
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--ae-rayon-sm);
+    background-color: var(--ae-accent);
+    color: #fff;
+}
+
+.ae-saut-contenu:focus {
+    left: 0.75rem;
+    top: 0.75rem;
+}
+
+/* Contour de focus net et homogène, indispensable à la navigation
+   au clavier. */
+:focus-visible {
+    outline: 2px solid var(--ae-accent);
+    outline-offset: 2px;
+}
+
+/* Respect du réglage système « réduire les animations ». */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .ae-carte-lien:hover {
+        transform: none;
+    }
+}
+
+@media print {
+    .ae-menu,
+    .ae-barre,
+    .ae-saut-contenu {
+        display: none !important;
+    }
+
+    .ae-contenu {
+        max-width: none;
+        padding: 0;
+    }
+
+    .ae-carte,
+    .ae-tuile,
+    .ae-tableau-cadre {
+        box-shadow: none;
+    }
+}

@@ -47,24 +47,35 @@ livrables.
 AUTO_ECOLE_G11/
 ├── app/
 │   ├── controllers/   Contrôleurs : reçoivent les requêtes, appellent les modèles
+│   │   ├── Controleur.php   Contrôleur de base : rendu, redirection, messages
+│   │   └── …                Un contrôleur par module
 │   ├── models/        Modèles : accès à la base de données via PDO
+│   │   ├── Modele.php       Modèle de base : requêtes préparées, CRUD, transactions
+│   │   └── …                Un modèle par table ou par domaine
 │   ├── views/         Vues : gabarits HTML affichés à l'utilisateur
-│   └── middleware/    Filtres : authentification, vérification des rôles, CSRF
+│   │   ├── gabarit/         En-tête, menu latéral et pied communs à toutes les pages
+│   │   └── erreurs/         Pages 403, 404, 405 et erreur technique
+│   ├── middleware/    Filtres : authentification, vérification des rôles, CSRF
+│   └── aides.php      Fonctions d'affichage : échappement, liens, montants, icônes
 ├── config/
 │   ├── config.example.php   Modèle de configuration à copier en config.php
 │   ├── configuration.php    Lecture de la configuration par clé pointée
 │   ├── database.php         Connexion PDO unique (singleton)
 │   └── session.php          Sessions sécurisées et jeton CSRF
 ├── public/            Seul dossier exposé au serveur web (racine publique)
-│   ├── css/           Feuilles de style du projet
-│   ├── js/            Scripts JavaScript (dont le calendrier)
-│   ├── images/        Images, logo, icônes
-│   └── index.php      Point d'entrée unique de l'application
+│   ├── css/style.css        Habillage du projet, posé sur Bootstrap
+│   ├── js/app.js            Thème clair/sombre, messages, confirmations
+│   ├── vendor/bootstrap/    Bootstrap 5.3.3 servi en local, sans CDN
+│   ├── images/              Images, logo, icônes
+│   ├── .htaccess            Réécriture des adresses (variante Apache)
+│   └── index.php            Point d'entrée unique de l'application
 ├── database/
 │   ├── creation.sql       Script de création des tables et contraintes
 │   └── donnees_test.sql   Jeu de données de test
 ├── docs/              Documentation, rapport, captures d'écran
-├── routes/            Table des routes de l'application
+├── routes/
+│   ├── Routeur.php    Classe qui associe une adresse à un contrôleur
+│   └── web.php        Table des routes : le sommaire de l'application
 ├── tests/             Tests des règles de gestion (livrable du jalon 4)
 ├── storage/           Fichiers générés (journaux, reçus) — non versionné
 ├── .gitignore
@@ -152,8 +163,14 @@ Démarrer **MySQL** depuis le panneau de contrôle XAMPP, puis lancer le
 serveur intégré de PHP depuis la racine du projet :
 
 ```
-C:\xampp\php\php.exe -S localhost:8000 -t public
+C:\xampp\php\php.exe -S localhost:8000 -t public public/index.php
 ```
+
+> Le fichier `public/index.php` est indiqué une deuxième fois à la fin de
+> la commande : il sert alors de routeur au serveur intégré. Sans lui, une
+> adresse comme `/categories` renverrait une erreur 404, le serveur
+> cherchant un fichier portant ce nom. Les feuilles de style, les scripts
+> et les images restent servis directement, sans passer par PHP.
 
 Ouvrir ensuite dans le navigateur :
 
@@ -223,7 +240,10 @@ Quelques candidats illustrent chaque règle de gestion :
 - [x] **Étape 4** — Connexion PHP/PDO (`config/database.php`), lecture de la
       configuration, sessions sécurisées et jeton CSRF —
       39 tests automatisés, tous verts
-- [ ] **Étape 5** — Routeur MVC et contrôleur de base
+- [x] **Étape 5** — Routeur MVC et contrôleur de base : point d'entrée
+      unique, autochargement des classes, routeur avec paramètres typés
+      (`{id:entier}`), contrôleur et modèle de base, gabarit responsive
+      Bootstrap 5 servi en local, pages d'erreur 403, 404, 405 et 500
 - [ ] **Étape 6** — Authentification et gestion des rôles
 - [ ] **Étape 7** — CRUD : Candidat, CategoriePermis, Moniteur, Vehicule,
       Seance, Presence, Paiement, Examen, Resultat
@@ -231,6 +251,28 @@ Quelques candidats illustrent chaque règle de gestion :
 - [ ] **Étape 9** — Intégration de FullCalendar
 - [ ] **Étape 10** — Tableaux de bord par rôle
 - [ ] **Étape 11** — Protection CSRF et passe de sécurité finale
+
+---
+
+## Interface
+
+L'interface est construite en **HTML5, CSS3, JavaScript et Bootstrap 5**,
+sans aucun autre cadriciel. Le style suit les principes de conception
+actuels : surfaces claires, traits fins, coins arrondis, ombres discrètes
+et une seule couleur d'accent.
+
+- **Menu latéral** fixe sur ordinateur, replié en tiroir sur téléphone.
+- **Thème clair ou sombre**, choisi par l'utilisateur et mémorisé dans son
+  navigateur ; le thème du système est respecté à la première visite.
+- **Jetons de style** : toutes les couleurs et tous les arrondis sont
+  déclarés une seule fois au début de `public/css/style.css`, ce qui
+  permet de changer l'identité visuelle sans toucher au reste du code.
+- **Bootstrap servi en local** (`public/vendor/bootstrap/`) plutôt que
+  depuis un CDN : l'application garde la même apparence sans connexion
+  internet, ce qui sécurise la démonstration de la soutenance.
+- **Accessibilité** : lien d'évitement vers le contenu, contours de focus
+  visibles au clavier, libellés sur les boutons sans texte, respect du
+  réglage « réduire les animations ».
 
 ---
 

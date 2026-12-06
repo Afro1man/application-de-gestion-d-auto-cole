@@ -335,3 +335,95 @@ La collation `utf8mb4_unicode_ci` étant insensible à la casse, `gerant.test`
 et `Gerant.Test` sont considérés comme le **même** login : le test a bien
 rejeté le second. C'est le comportement souhaité, il évite deux comptes
 qui ne se distinguent que par une majuscule.
+
+---
+
+## 11. Étape 5 — architecture MVC et interface
+
+### Point d'entrée unique et racine publique
+
+Toutes les requêtes passent par `public/index.php`. Seul le dossier
+`public/` est exposé au serveur web : `config/config.php`, qui contient le
+mot de passe de la base, les scripts SQL et les journaux d'erreurs sont
+rangés au-dessus de la racine publique et ne peuvent donc pas être
+téléchargés depuis le navigateur.
+
+Deux fichiers `.htaccess` complètent cette protection pour la variante
+Apache, où le projet est relié à `htdocs` par une jonction : celui de la
+racine interdit tout accès, celui de `public/` rouvre le seul dossier
+public. Sans cette précaution, l'adresse
+`http://localhost/AUTO_ECOLE_G11/config/config.php` aurait affiché les
+identifiants de la base.
+
+### Commande de lancement
+
+Le serveur intégré de PHP est lancé avec le point d'entrée en dernier
+argument :
+
+```
+C:\xampp\php\php.exe -S localhost:8000 -t public public/index.php
+```
+
+Ce dernier argument fait de `index.php` le routeur du serveur. Sans lui,
+`/categories` provoquerait une erreur 404 : le serveur chercherait un
+fichier de ce nom. Le script laisse passer les fichiers qui existent
+réellement (CSS, JavaScript, images), qui sont donc servis directement.
+
+### Paramètres typés dans les adresses
+
+Le routeur accepte `{id:entier}` et `{nom:texte}`. Une adresse comme
+`/categories/abc` est donc refusée par le routeur lui-même, avant d'arriver
+au contrôleur. Le contrôleur n'a plus qu'à traiter le cas d'un identifiant
+numérique mais inexistant (`/categories/999`), qui donne une page 404
+expliquant que la catégorie n'existe pas.
+
+### 404 et 405 distingués
+
+Une adresse inconnue donne un **404**. Une adresse qui existe mais à
+laquelle on s'adresse avec la mauvaise méthode HTTP — par exemple en
+ouvrant dans le navigateur une adresse réservée à la validation d'un
+formulaire — donne un **405**, accompagné de l'en-tête `Allow`. C'est plus
+juste qu'un 404, et cela aide au débogage pendant le développement.
+
+### Le schéma réel prime sur les suppositions
+
+Les premières requêtes de l'étape 5 ont été écrites de mémoire et se sont
+révélées fausses : la colonne s'appelle `heures_min_conduite` et non
+`heures_conduite_min`, la décision d'un examen est dans `Resultat.resultat`
+et non `decision`, et surtout **la table `Examen` ne contient pas
+`id_candidat`** : c'est `Resultat` qui porte le couple (examen, candidat).
+Toutes les requêtes passent donc par `Resultat` pour savoir qui a obtenu
+quoi. Les noms de colonnes ont été relus dans `information_schema` avant
+correction.
+
+### Pas de colonne « statut » pour un candidat
+
+Le schéma ne stocke pas l'état d'avancement d'un candidat. Il se déduit des
+résultats : un candidat est « en formation » tant qu'il n'a pas été admis à
+l'examen de conduite. C'est volontaire — une colonne `statut` serait une
+donnée redondante, qui deviendrait fausse dès qu'un résultat serait saisi
+sans penser à la mettre à jour.
+
+### Montants : calculs en SQL ou avec bcmath
+
+Les colonnes `DECIMAL` arrivent en PHP sous forme de chaînes de caractères,
+pour ne perdre aucune précision. Les totaux sont donc calculés par MariaDB
+(`SUM`) et les soustractions faites avec `bcsub()` / `bccomp()`. L'extension
+`bcmath` a été vérifiée comme présente dans le PHP de XAMPP, et la page
+« État du système » le contrôle à chaque affichage.
+
+### Bootstrap servi en local
+
+Bootstrap 5.3.3 est enregistré dans `public/vendor/bootstrap/` au lieu
+d'être chargé depuis un CDN. Si la salle de soutenance n'a pas d'internet,
+l'application garde exactement la même apparence. Même raisonnement pour
+les icônes, dessinées en SVG directement dans la page plutôt que chargées
+depuis une police en ligne.
+
+### Thème clair et sombre
+
+Le thème est choisi par l'utilisateur et mémorisé dans son navigateur
+(`localStorage`). À la première visite, c'est le réglage du système
+d'exploitation qui s'applique. Un court script placé dans l'en-tête
+applique le thème avant le premier affichage, pour éviter que la page
+n'apparaisse en clair une fraction de seconde avant de passer en sombre.

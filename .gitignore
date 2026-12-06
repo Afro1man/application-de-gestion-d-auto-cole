@@ -43,3 +43,6 @@ Thumbs.db
 ehthumbs.db
 Desktop.ini
 .DS_Store
+
+# Configuration locale de l'outil de developpement (chemins propres au poste)
+/.claude/

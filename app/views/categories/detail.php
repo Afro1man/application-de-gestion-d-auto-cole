@@ -1,0 +1,157 @@
+<?php
+/**
+ * Vue — détail d'une catégorie de permis
+ *
+ * Variables fournies par CategorieControleur::detail() :
+ *   $categorie  la catégorie et ses chiffres
+ *   $candidats  les candidats inscrits dans cette catégorie
+ *
+ * Le tableau des candidats montre, pour chacun, les trois conditions
+ * qu'examinera la logique métier de l'étape 8 : code obtenu, heures de
+ * conduite effectuées et solde réglé.
+ *
+ * Groupe n° 11 — Djibo Tahirou Mariam, Saley Issa Abdoul Malik
+ */
+
+/** @var array<string, mixed> $categorie */
+/** @var array<int, array<string, mixed>> $candidats */
+
+$heuresExigees = (float) $categorie['heures_min_conduite'];
+?>
+
+<p class="mb-3">
+    <a class="btn btn-sm btn-outline-secondary" href="<?= url('/categories') ?>">
+        &larr; Toutes les catégories
+    </a>
+</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="ae-tuile">
+            <span class="ae-tuile-intitule">Heures minimum</span>
+            <span class="ae-tuile-valeur"><?= proteger((string) $categorie['heures_min_conduite']) ?> h</span>
+            <span class="ae-tuile-detail">Conduite, règle n° 2</span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="ae-tuile">
+            <span class="ae-tuile-intitule">Frais par défaut</span>
+            <span class="ae-tuile-valeur"><?= proteger(montant($categorie['frais_formation_defaut'], false)) ?></span>
+            <span class="ae-tuile-detail">Francs CFA</span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="ae-tuile">
+            <span class="ae-tuile-intitule">Candidats</span>
+            <span class="ae-tuile-valeur"><?= proteger((string) $categorie['nombre_candidats']) ?></span>
+            <span class="ae-tuile-detail">
+                dont <?= proteger((string) $categorie['nombre_codes_obtenus']) ?> ayant le code
+            </span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="ae-tuile">
+            <span class="ae-tuile-intitule">Total encaissé</span>
+            <span class="ae-tuile-valeur"><?= proteger(montant($categorie['total_encaisse'], false)) ?></span>
+            <span class="ae-tuile-detail">Francs CFA</span>
+        </div>
+    </div>
+</div>
+
+<h2 class="h6 text-uppercase mb-3" style="color: var(--ae-texte-doux); letter-spacing: .05em;">
+    Candidats inscrits
+</h2>
+
+<?php if ($candidats === []): ?>
+    <div class="ae-carte">
+        <p class="mb-0" style="color: var(--ae-texte-moyen);">
+            Aucun candidat n'est inscrit dans cette catégorie pour le moment.
+        </p>
+    </div>
+<?php else: ?>
+    <div class="ae-tableau-cadre">
+        <table class="ae-tableau">
+            <caption class="visually-hidden">
+                Candidats inscrits dans la catégorie
+                <?= proteger($categorie['code']) ?> : code obtenu, heures de
+                conduite effectuées et montant restant à payer.
+            </caption>
+            <thead>
+                <tr>
+                    <th scope="col">Candidat</th>
+                    <th scope="col">Code</th>
+                    <th scope="col">Heures de conduite</th>
+                    <th scope="col" class="ae-nombre">Frais</th>
+                    <th scope="col" class="ae-nombre">Déjà réglé</th>
+                    <th scope="col" class="ae-nombre">Reste à payer</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($candidats as $candidat): ?>
+                    <?php
+                    // Les montants sont des DECIMAL, donc des chaînes de
+                    // caractères en PHP : la soustraction passe par bcsub
+                    // pour rester exacte au centime.
+                    $reste = bcsub(
+                        (string) $candidat['frais_formation'],
+                        (string) $candidat['total_paye'],
+                        2
+                    );
+                    $solde = bccomp($reste, '0', 2) <= 0;
+
+                    $heuresFaites = (float) $candidat['heures_conduite'];
+                    $avancement = $heuresExigees > 0
+                        ? min(100, (int) round(100 * $heuresFaites / $heuresExigees))
+                        : 0;
+                    ?>
+                    <tr>
+                        <td class="fw-semibold">
+                            <?= proteger($candidat['nom'] . ' ' . $candidat['prenom']) ?>
+                            <span class="d-block ae-tuile-detail fw-normal">
+                                inscrit le <?= proteger(dateFr($candidat['date_inscription'])) ?>
+                            </span>
+                        </td>
+                        <td>
+                            <?php if ((int) $candidat['code_obtenu'] === 1): ?>
+                                <span class="ae-pastille ae-pastille-succes">
+                                    <?= icone('validation', 13) ?>obtenu
+                                </span>
+                            <?php else: ?>
+                                <span class="ae-pastille">pas encore</span>
+                            <?php endif; ?>
+                        </td>
+                        <td style="min-width: 160px;">
+                            <div class="d-flex justify-content-between ae-tuile-detail mb-1">
+                                <span>
+                                    <?= proteger(number_format($heuresFaites, 1, ',', ' ')) ?> h
+                                    sur <?= proteger((string) $categorie['heures_min_conduite']) ?> h
+                                </span>
+                                <span><?= proteger((string) $avancement) ?> %</span>
+                            </div>
+                            <div class="ae-jauge" role="img"
+                                 aria-label="<?= proteger($avancement . ' pour cent des heures de conduite exigées') ?>">
+                                <div class="ae-jauge-remplissage" style="width: <?= (int) $avancement ?>%;"></div>
+                            </div>
+                        </td>
+                        <td class="ae-nombre"><?= proteger(montant($candidat['frais_formation'], false)) ?></td>
+                        <td class="ae-nombre"><?= proteger(montant($candidat['total_paye'], false)) ?></td>
+                        <td class="ae-nombre">
+                            <?php if ($solde): ?>
+                                <span class="ae-pastille ae-pastille-succes">soldé</span>
+                            <?php else: ?>
+                                <span class="ae-pastille ae-pastille-danger">
+                                    <?= proteger(montant($reste, false)) ?>
+                                </span>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+
+    <p class="mt-2 mb-0 ae-tuile-detail">
+        Les dix premiers candidats sont affichés. La liste complète, avec
+        recherche et pagination, arrivera avec le module Candidats (étape 7).
+    </p>
+<?php endif; ?>

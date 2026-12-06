@@ -1,0 +1,47 @@
+# =====================================================================
+# Configuration Apache du dossier public — AUTO_ECOLE_G11
+# ---------------------------------------------------------------------
+# Utile uniquement pour la variante Apache (projet relié à htdocs par une
+# jonction). Avec le serveur intégré de PHP, ce fichier est ignoré : la
+# redirection est assurée par public/index.php lui-même.
+#
+# Groupe n° 11 — Djibo Tahirou Mariam, Saley Issa Abdoul Malik
+# =====================================================================
+
+# Le .htaccess de la racine du projet interdit tout accès ; on le rouvre
+# ici, car public/ est le seul dossier destiné au navigateur.
+<IfModule mod_authz_core.c>
+    Require all granted
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Allow from all
+</IfModule>
+
+# Pas de listage du contenu des dossiers.
+Options -Indexes
+
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Un fichier ou un dossier qui existe réellement (feuille de style,
+    # script, image) est servi directement.
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Tout le reste passe par le point d'entrée unique.
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Quelques en-têtes de sécurité élémentaires.
+<IfModule mod_headers.c>
+    # Interdit au navigateur de deviner un autre type de contenu.
+    Header set X-Content-Type-Options "nosniff"
+    # Empêche l'affichage du site dans un cadre d'un autre domaine
+    # (protection contre le détournement de clic).
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "same-origin"
+</IfModule>

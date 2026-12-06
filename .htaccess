@@ -1,0 +1,27 @@
+# =====================================================================
+# Protection de la racine du projet — AUTO_ECOLE_G11
+# ---------------------------------------------------------------------
+# Seul le dossier public/ doit être accessible depuis le navigateur.
+# Ce fichier interdit donc l'accès à la racine et à tous ses
+# sous-dossiers ; public/.htaccess rouvre ensuite le seul dossier
+# public.
+#
+# Sans cette protection, la variante Apache (jonction depuis htdocs)
+# rendrait lisibles config/config.php — qui contient le mot de passe de
+# la base — ainsi que les scripts SQL et les journaux d'erreurs.
+#
+# Le serveur intégré de PHP, lui, ne sert que le dossier public/ :
+# la protection est alors assurée par la commande de lancement.
+#
+# Groupe n° 11 — Djibo Tahirou Mariam, Saley Issa Abdoul Malik
+# =====================================================================
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+
+Options -Indexes

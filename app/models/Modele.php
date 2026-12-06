@@ -221,6 +221,94 @@ abstract class Modele
     }
 
     // -----------------------------------------------------------------
+    // Pagination
+    // -----------------------------------------------------------------
+
+    /**
+     * Exécute une requête par tranches et renvoie, avec les lignes, tout
+     * ce dont la vue a besoin pour dessiner la barre de pagination.
+     *
+     * Pourquoi paginer ? Une liste de candidats qui en compte deux cents
+     * produit une page interminable, lourde à charger et pénible à lire.
+     * La fiche projet demande explicitement des listes « paginées ».
+     *
+     * Deux requêtes sont nécessaires, et c'est normal : une pour compter
+     * le nombre total de lignes correspondant au filtre, une pour
+     * rapporter la tranche demandée. Le total est indispensable pour
+     * savoir combien de pages existent.
+     *
+     * @param string               $sqlLignes  requête SELECT, sans LIMIT
+     * @param string               $sqlTotal   requête COUNT(*) avec le même filtre
+     * @param array<string, mixed> $parametres paramètres communs aux deux requêtes
+     * @param int                  $page       numéro demandé, 1 pour la première
+     *
+     * @return array{
+     *     lignes: array<int, array<string, mixed>>,
+     *     page: int,
+     *     pages: int,
+     *     total: int,
+     *     par_page: int,
+     *     premier: int,
+     *     dernier: int
+     * }
+     */
+    protected function paginer(
+        string $sqlLignes,
+        string $sqlTotal,
+        array $parametres = [],
+        int $page = 1,
+        int $parPage = 0
+    ): array {
+        if ($parPage <= 0) {
+            $parPage = ParametreModele::entier('elements_par_page', 20);
+        }
+
+        // Garde-fou : un paramètre d'adresse comme ?page=-5 ou
+        // ?par_page=100000 ne doit pas pouvoir épuiser le serveur.
+        $parPage = max(5, min($parPage, 100));
+
+        $total = (int) $this->valeur($sqlTotal, $parametres);
+
+        // Au moins une page, même quand la liste est vide : la vue a
+        // besoin d'afficher « page 1 sur 1 ».
+        $pages = max(1, (int) ceil($total / $parPage));
+
+        // Une page hors limites est ramenée dans l'intervalle plutôt que
+        // de renvoyer une erreur : ?page=0 ou ?page=999 affiche la
+        // première ou la dernière page.
+        $page = max(1, min($page, $pages));
+
+        $requete = $this->pdo->prepare(
+            $sqlLignes . ' LIMIT :tranche OFFSET :depart'
+        );
+
+        foreach ($parametres as $nom => $valeur) {
+            $requete->bindValue($nom, $valeur);
+        }
+
+        // LIMIT et OFFSET n'acceptent pas de chaîne : avec
+        // EMULATE_PREPARES à false, PDO envoie « '20' » et MariaDB refuse
+        // la requête. Il faut donc déclarer explicitement des entiers.
+        $requete->bindValue(':tranche', $parPage, PDO::PARAM_INT);
+        $requete->bindValue(':depart', ($page - 1) * $parPage, PDO::PARAM_INT);
+        $requete->execute();
+
+        $lignes = $requete->fetchAll();
+
+        return [
+            'lignes'   => $lignes,
+            'page'     => $page,
+            'pages'    => $pages,
+            'total'    => $total,
+            'par_page' => $parPage,
+            // Rangs du premier et du dernier élément affichés, pour la
+            // phrase « 21 à 40 sur 137 ».
+            'premier'  => $total === 0 ? 0 : ($page - 1) * $parPage + 1,
+            'dernier'  => $total === 0 ? 0 : ($page - 1) * $parPage + count($lignes),
+        ];
+    }
+
+    // -----------------------------------------------------------------
     // Transactions
     // -----------------------------------------------------------------
 

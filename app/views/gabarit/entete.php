@@ -84,6 +84,8 @@ $role = Authentification::role();
 $entreesDuMenu = [
     ['/', 'Accueil', 'maison', false,
         ['gerant', 'secretaire', 'moniteur', 'candidat']],
+    ['/candidats', 'Candidats', 'personnes', true,
+        ['gerant', 'secretaire', 'moniteur']],
     ['/categories', 'Catégories de permis', 'carte', true,
         ['gerant', 'secretaire', 'moniteur']],
     ['/etat-du-systeme', 'État du système', 'pouls', false,
@@ -97,10 +99,9 @@ $entreesDuMenu = [
  * [libellé, icône, étape, rôles concernés]
  */
 $modulesAVenir = [
-    ['Candidats',      'personnes',  'étape 7', ['gerant', 'secretaire']],
     ['Moniteurs',      'personnes',  'étape 7', ['gerant']],
     ['Véhicules',      'voiture',    'étape 7', ['gerant', 'secretaire']],
-    ['Mes candidats',  'personnes',  'étape 7', ['moniteur']],
+    ['Mes candidats',  'personnes',  'étape 10', ['moniteur']],
     ['Présences',      'validation', 'étape 7', ['moniteur']],
     ['Mon planning',   'calendrier', 'étape 9', ['moniteur', 'candidat']],
     ['Calendrier',     'calendrier', 'étape 9', ['gerant', 'secretaire']],
@@ -246,8 +247,8 @@ $modulesAVenir = $filtrerParRole($modulesAVenir, 3);
             </nav>
 
             <div class="ae-menu-pied">
-                <p class="mb-1 fw-semibold">Étape 6 réalisée</p>
-                <p class="mb-0">Authentification, rôles et contrôle d'accès.</p>
+                <p class="mb-1 fw-semibold">Étape 7 en cours</p>
+                <p class="mb-0">Candidats et catégories en saisie complète.</p>
             </div>
         </div>
     </aside>

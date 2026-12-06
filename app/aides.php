@@ -161,6 +161,14 @@ if (!function_exists('icone')) {
             'sortie'      => '<path d="M14 4.2h4.2a1.8 1.8 0 0 1 1.8 1.8v12a1.8 1.8 0 0 1-1.8 1.8H14"/><path d="m9 8-4 4 4 4"/><path d="M5 12h10"/>',
             // Cadenas : les pages protégées et la page de connexion.
             'cadenas'     => '<rect x="4.5" y="10.5" width="15" height="9.5" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/>',
+            // Icônes des opérations d'un CRUD (étape 7).
+            'plus'        => '<path d="M12 5v14"/><path d="M5 12h14"/>',
+            'crayon'      => '<path d="M16.4 4.6a2 2 0 0 1 2.8 2.8L8.6 18H5v-3.6z"/><path d="m14.6 6.4 3 3"/>',
+            'poubelle'    => '<path d="M4.5 7.2h15"/><path d="M9.6 7.2V5.4a1.4 1.4 0 0 1 1.4-1.4h2a1.4 1.4 0 0 1 1.4 1.4v1.8"/><path d="M6.6 7.2l.9 11.6a1.8 1.8 0 0 0 1.8 1.6h5.4a1.8 1.8 0 0 0 1.8-1.6l.9-11.6"/><path d="M10.4 10.8v6"/><path d="M13.6 10.8v6"/>',
+            'loupe'       => '<circle cx="10.8" cy="10.8" r="6.4"/><path d="m15.6 15.6 4.2 4.2"/>',
+            'telephone'   => '<path d="M6.4 3.8h3l1.4 3.6-2 1.4a10.6 10.6 0 0 0 5.4 5.4l1.4-2 3.6 1.4v3a1.8 1.8 0 0 1-2 1.8A15.6 15.6 0 0 1 4.6 5.8a1.8 1.8 0 0 1 1.8-2Z"/>',
+            'croix'       => '<path d="m6.4 6.4 11.2 11.2"/><path d="m17.6 6.4-11.2 11.2"/>',
+            'retour'      => '<path d="M19 12H5"/><path d="m11 6-6 6 6 6"/>',
         ];
 
         if (!isset($dessins[$nom])) {

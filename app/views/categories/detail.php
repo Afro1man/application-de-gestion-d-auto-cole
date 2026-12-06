@@ -49,13 +49,43 @@
 /** @var array<int, array<string, mixed>> $candidats */
 
 $heuresExigees = (float) $categorie['heures_min_conduite'];
+
+$identifiant = (int) $categorie['id'];
+
+/* Écriture réservée au gérant (voir routes/web.php). */
+$peutModifier = Authentification::aLeRole('gerant');
 ?>
 
-<p class="mb-3">
-    <a class="btn btn-sm btn-outline-secondary" href="<?= url('/categories') ?>">
-        &larr; Toutes les catégories
+<?php /* Retour à gauche, actions à droite : l'ordre habituel, qui évite
+         de viser Supprimer en voulant revenir en arrière. */ ?>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <a class="btn btn-outline-secondary" href="<?= url('/categories') ?>">
+        <?= icone('retour', 16) ?>Toutes les catégories
     </a>
-</p>
+
+    <?php if ($peutModifier): ?>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary"
+               href="<?= url('/categories/' . $identifiant . '/modifier') ?>">
+                <?= icone('crayon', 16) ?>Modifier
+            </a>
+
+            <?php /* La suppression est un formulaire POST portant le jeton
+                     CSRF, et non un lien : un lien en GET pourrait être
+                     déclenché par un simple préchargement du navigateur.
+                     data-confirmation déclenche la question posée par
+                     public/js/app.js avant l'envoi. */ ?>
+            <form method="post"
+                  action="<?= url('/categories/' . $identifiant . '/supprimer') ?>"
+                  data-confirmation="Supprimer la catégorie <?= proteger($categorie['code']) ?> ? L'opération sera refusée si des candidats ou des véhicules y sont rattachés.">
+                <?= champCsrf() ?>
+                <button type="submit" class="btn btn-outline-danger">
+                    <?= icone('poubelle', 16) ?>Supprimer
+                </button>
+            </form>
+        </div>
+    <?php endif; ?>
+</div>
 
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
@@ -183,7 +213,10 @@ $heuresExigees = (float) $categorie['heures_min_conduite'];
     </div>
 
     <p class="mt-2 mb-0 ae-tuile-detail">
-        Les dix premiers candidats sont affichés. La liste complète, avec
-        recherche et pagination, arrivera avec le module Candidats (étape 7).
+        Les dix premiers candidats sont affichés.
+        <a class="ae-carte-lien d-inline"
+           href="<?= url('/candidats?categorie=' . $identifiant) ?>">
+            Voir la liste complète de cette catégorie
+        </a>, avec recherche et pagination.
     </p>
 <?php endif; ?>

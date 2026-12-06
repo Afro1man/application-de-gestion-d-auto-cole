@@ -217,6 +217,24 @@ abstract class Controleur
     }
 
     /**
+     * Paramètre texte lu dans l'adresse (?recherche=Hama).
+     *
+     * La valeur est tronquée : rien n'empêche d'appeler la page avec une
+     * recherche de dix mille caractères, qui ne servirait qu'à faire
+     * travailler la base pour rien.
+     */
+    protected function parametreTexte(string $nom, int $longueurMax = 60): string
+    {
+        $valeur = $_GET[$nom] ?? '';
+
+        if (!is_string($valeur)) {
+            return '';
+        }
+
+        return mb_substr(trim($valeur), 0, $longueurMax);
+    }
+
+    /**
      * Vérifie le jeton CSRF d'un formulaire. En cas d'échec, l'utilisateur
      * est renvoyé à l'adresse indiquée avec un message explicite.
      * (Généralisé à tous les formulaires à l'étape 11.)

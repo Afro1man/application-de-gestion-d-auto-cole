@@ -18,6 +18,7 @@
      4. Afficher ou masquer un mot de passe
      5. Comptes de démonstration : remplissage de l'identifiant
      6. Compte à rebours du blocage de connexion
+     7. Frais de formation proposés par la catégorie choisie
 
    Tout le fichier est enfermé dans une fonction appelée immédiatement
    (function () { … })() : les variables déclarées à l'intérieur ne sont
@@ -191,6 +192,7 @@
 
     /* -------------------------------------------------------------------
        6. Compte à rebours du blocage de connexion
+     7. Frais de formation proposés par la catégorie choisie
        Après plusieurs échecs, le serveur suspend les tentatives. L'élément
        porte data-compte-a-rebours="secondes" : on décrémente l'affichage
        chaque seconde, puis on recharge la page pour que le serveur
@@ -225,6 +227,47 @@
     }
 
     /* -------------------------------------------------------------------
+       7. Frais de formation proposés par la catégorie
+       Dans le formulaire d'un candidat, la liste des catégories porte sur
+       chaque option un attribut data-frais : les frais par défaut de
+       cette catégorie, lus en base. Choisir une catégorie remplit alors
+       la case du montant.
+
+       Deux précautions qui font toute la différence à l'usage :
+         - la case n'est remplie que si elle est VIDE. Un montant négocié
+           avec le candidat, ou une valeur déjà enregistrée, ne doit jamais
+           être écrasé parce qu'on a rouvert la liste ;
+         - la valeur reste modifiable, et elle est de toute façon
+           revérifiée par le serveur. Ce n'est qu'une aide à la saisie ;
+           supprimer ce script ne change rien au fonctionnement du
+           formulaire.
+       ---------------------------------------------------------------- */
+    function installerFraisParCategorie() {
+        var liste = document.querySelector('[data-frais-par-categorie]');
+        var champMontant = document.getElementById('frais_formation');
+
+        if (!liste || !champMontant) {
+            return;
+        }
+
+        liste.addEventListener('change', function () {
+            if (champMontant.value.trim() !== '') {
+                return;
+            }
+
+            var option = liste.options[liste.selectedIndex];
+            var frais = option ? option.getAttribute('data-frais') : null;
+
+            if (frais) {
+                /* parseFloat puis String retire les décimales inutiles :
+                   la base renvoie « 150000.00 », on écrit « 150000 ».
+                   Le validateur accepte les deux formes. */
+                champMontant.value = String(parseFloat(frais));
+            }
+        });
+    }
+
+    /* -------------------------------------------------------------------
        Mise en route
        DOMContentLoaded se déclenche quand le document est construit, sans
        attendre les images : les écouteurs sont posés au plus tôt.
@@ -236,5 +279,6 @@
         installerBasculeMotDePasse();
         installerComptesDeDemonstration();
         installerCompteARebours();
+        installerFraisParCategorie();
     });
 })();

@@ -16,6 +16,7 @@
      5. Boutons, formulaires et messages
      6. Accessibilité et impression
      7. Authentification : bloc utilisateur et page de connexion
+     8. Les CRUD : pagination, erreurs de formulaire, états vides
 
    Groupe n° 11 — Djibo Tahirou Mariam, Saley Issa Abdoul Malik
    ======================================================================= */
@@ -453,12 +454,31 @@ a:hover {
 
 /* --- Carte ----------------------------------------------------------- */
 .ae-carte {
-    height: 100%;
     padding: 1.15rem 1.25rem;
     border: 1px solid var(--ae-trait);
     border-radius: var(--ae-rayon);
     background-color: var(--ae-surface);
     box-shadow: var(--ae-ombre-1);
+}
+
+/* Cartes de même hauteur dans une rangée de grille.
+   Attention au piège : « height: 100 % » posé sur .ae-carte elle-même
+   semble anodin, mais une carte placée directement dans <main>, hors
+   grille, prend alors toute la hauteur de la page et repousse ce qui la
+   suit très loin en dessous. La règle est donc limitée aux cartes qui
+   sont dans une colonne de grille : là, le parent a une hauteur imposée
+   par la rangée, et 100 % veut bien dire « aussi haute que ses
+   voisines ». Hors grille, la carte reprend la hauteur de son contenu.
+   Le sélecteur se lit : une .ae-carte seule dans son élément, lui-même
+   enfant direct d'une .row.
+   :only-child est la seconde moitié du raisonnement. Une colonne qui
+   empile deux cartes n'a pas de « hauteur de rangée » à partager : si
+   chacune prenait 100 %, elles se retrouveraient deux fois trop hautes,
+   et la colonne se remplirait de vide. La règle ne s'applique donc qu'à
+   la carte qui est seule dans sa colonne. */
+.row > * > .ae-carte:only-child,
+.row > * > .ae-tuile:only-child {
+    height: 100%;
 }
 
 .ae-carte-titre {
@@ -494,7 +514,6 @@ a:hover {
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
-    height: 100%;
     padding: 1rem 1.1rem;
     border: 1px solid var(--ae-trait);
     border-radius: var(--ae-rayon);
@@ -572,6 +591,15 @@ a:hover {
    sur petit écran plutôt qu'un débordement de la page. */
 .ae-tableau-cadre {
     overflow-x: auto;
+    /* overflow-y explicite, et c'est nécessaire : dès qu'un axe n'est plus
+       « visible », l'autre passe automatiquement à « auto » d'après la
+       spécification CSS. Les hauteurs de lignes tombant rarement sur un
+       nombre entier de pixels, le cadre dépassait sa propre hauteur d'un
+       pixel et affichait une barre de défilement verticale inutile sur les
+       petits tableaux. Le cadre n'ayant aucune hauteur imposée, rien ne
+       peut réellement déborder vers le bas : « hidden » ne masque donc que
+       cet arrondi. */
+    overflow-y: hidden;
     border: 1px solid var(--ae-trait);
     border-radius: var(--ae-rayon);
     background-color: var(--ae-surface);
@@ -982,4 +1010,152 @@ a:hover {
    voit. */
 .input-group .btn-outline-secondary {
     border-color: var(--ae-trait-fort);
+}
+
+/* -----------------------------------------------------------------------
+   8. Les CRUD : listes paginées, formulaires, états vides
+   -----------------------------------------------------------------------
+   Section ajoutée à l'étape 7, quand l'application est passée de la
+   consultation à la saisie. Elle habille trois choses dont aucune liste
+   de l'étape 5 n'avait besoin : la barre de pagination, les messages
+   d'erreur sous les cases d'un formulaire, et l'écran affiché quand une
+   liste ne ramène rien.
+   -------------------------------------------------------------------- */
+
+/* --- Barre de pagination ---------------------------------------------
+   Bootstrap dessine sa pagination en bleu, avec des bordures épaisses et
+   des angles francs. Plutôt que de récrire ses règles — ce qui obligerait
+   à employer !important pour passer devant elles —, on redéfinit ses
+   variables CSS : Bootstrap les lit lui-même pour calculer ses couleurs.
+   C'est le mécanisme décrit en tête de fichier, point 2 : nous ne
+   combattons pas Bootstrap, nous le paramétrons.
+   -------------------------------------------------------------------- */
+/* Les variables sont posées sur .pagination elle-même, et non sur le
+   .ae-pagination qui l'entoure. Ce détail décide de tout : Bootstrap
+   déclare ses --bs-pagination-* dans sa propre règle « .pagination { } ».
+   Une variable déclarée sur un ancêtre est héritée, mais une déclaration
+   portée par l'élément lui-même l'emporte sur l'héritage — la page active
+   serait restée bleue. */
+.ae-pagination .pagination {
+    --bs-pagination-color: var(--ae-texte-moyen);
+    --bs-pagination-bg: var(--ae-surface);
+    --bs-pagination-border-color: var(--ae-trait);
+    --bs-pagination-border-radius: var(--ae-rayon-sm);
+    --bs-pagination-hover-color: var(--ae-texte);
+    --bs-pagination-hover-bg: var(--ae-surface-douce);
+    --bs-pagination-hover-border-color: var(--ae-trait-fort);
+    --bs-pagination-focus-bg: var(--ae-surface-douce);
+    --bs-pagination-focus-box-shadow: 0 0 0 3px var(--ae-accent-fond);
+    /* La page courante : fond d'accent très pâle et texte d'accent, au
+       lieu du bloc bleu plein de Bootstrap. Moins criard, et suffisant
+       pour se repérer. */
+    --bs-pagination-active-color: var(--ae-accent);
+    --bs-pagination-active-bg: var(--ae-accent-fond);
+    --bs-pagination-active-border-color: var(--ae-accent-trait);
+    --bs-pagination-disabled-color: var(--ae-texte-doux);
+    --bs-pagination-disabled-bg: var(--ae-surface);
+    --bs-pagination-disabled-border-color: var(--ae-trait);
+}
+
+/* Les numéros sont en chiffres à largeur fixe : la barre ne tremble donc
+   pas quand on passe de la page 9 à la page 10. */
+.ae-pagination .page-link {
+    font-variant-numeric: tabular-nums;
+}
+
+.ae-pagination-resume {
+    color: var(--ae-texte-moyen);
+    font-size: 0.85rem;
+}
+
+.ae-pagination-resume strong {
+    color: var(--ae-texte);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+/* --- Erreurs de formulaire ------------------------------------------
+   .is-invalid et .invalid-feedback viennent de Bootstrap ; on en reprend
+   le mécanisme et on en change seulement les teintes, pour que le rouge
+   soit celui du projet et non celui du thème par défaut.
+   -------------------------------------------------------------------- */
+.form-control.is-invalid,
+.form-select.is-invalid {
+    border-color: var(--ae-danger);
+    /* Bootstrap ajoute une petite icône en fond des champs invalides.
+       Elle se superpose mal au chevron de nos listes déroulantes et au
+       suffixe « FCFA » de nos groupes de saisie : on la retire, la
+       bordure rouge et le message suffisent. */
+    background-image: none;
+    padding-right: 0.75rem;
+}
+
+.form-control.is-invalid:focus,
+.form-select.is-invalid:focus {
+    border-color: var(--ae-danger);
+    box-shadow: 0 0 0 3px var(--ae-danger-fond);
+}
+
+.invalid-feedback {
+    margin-top: 0.3rem;
+    color: var(--ae-danger);
+    font-size: 0.82rem;
+}
+
+/* Dans un .input-group, Bootstrap place les éléments en ligne et le
+   message d'erreur occuperait une colonne à côté du champ. flex-basis à
+   100 % le renvoie sous le groupe entier. */
+.input-group .invalid-feedback {
+    flex-basis: 100%;
+}
+
+.form-text {
+    color: var(--ae-texte-doux);
+    font-size: 0.8rem;
+}
+
+/* L'étoile des champs obligatoires. Elle est doublée d'un texte
+   « (obligatoire) » en .visually-hidden dans chaque étiquette : une
+   information portée par la seule couleur, ou par un seul caractère,
+   n'est pas accessible. */
+.ae-obligatoire {
+    color: var(--ae-accent);
+    font-weight: 700;
+}
+
+.input-group-text {
+    border-color: var(--ae-trait-fort);
+    background-color: var(--ae-surface-douce);
+    color: var(--ae-texte-moyen);
+    font-size: 0.85rem;
+}
+
+/* --- Montant restant dû ---------------------------------------------- */
+.ae-montant-du {
+    color: var(--ae-danger);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+/* --- État vide --------------------------------------------------------
+   Une liste vide sans explication ressemble à une panne. Cet écran dit ce
+   qui s'est passé et propose la suite : retirer le filtre, ou créer le
+   premier élément.
+   -------------------------------------------------------------------- */
+.ae-vide {
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    color: var(--ae-texte-moyen);
+}
+
+.ae-vide-icone {
+    margin-bottom: 0.75rem;
+    color: var(--ae-texte-doux);
+}
+
+.ae-vide p {
+    max-width: 42ch;
+    /* Centre le paragraphe en limitant sa largeur de ligne : au-delà de
+       quarante caractères, l'œil perd le début de la ligne suivante. */
+    margin-inline: auto;
 }

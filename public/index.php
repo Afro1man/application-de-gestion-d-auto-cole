@@ -65,6 +65,7 @@ spl_autoload_register(static function (string $classe): void {
         RACINE . '/app/controllers/',
         RACINE . '/app/models/',
         RACINE . '/app/middleware/',
+        RACINE . '/app/outils/',
         RACINE . '/routes/',
     ];
 

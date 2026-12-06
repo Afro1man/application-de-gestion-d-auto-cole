@@ -136,4 +136,173 @@ final class CategoriePermisModele extends Modele
 
         return $requete->fetchAll();
     }
+
+    // -----------------------------------------------------------------
+    // Lecture pour les formulaires
+    // -----------------------------------------------------------------
+
+    /**
+     * Catégories destinées à une liste déroulante <select>, dans l'ordre
+     * des codes. Utilisée par le formulaire des candidats et par celui
+     * des véhicules.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function pourListeDeroulante(): array
+    {
+        return $this->lignes(
+            'SELECT id, code, libelle, heures_min_conduite, frais_formation_defaut
+               FROM CategoriePermis
+              ORDER BY code'
+        );
+    }
+
+    /**
+     * Identifiants existants, pour vérifier côté serveur que la catégorie
+     * choisie dans un formulaire existe bien.
+     *
+     * Ce contrôle n'est pas une précaution de style : la clé étrangère
+     * Candidat.id_categorie refuserait de toute façon une valeur
+     * inconnue, mais avec un message SQL. Le vérifier ici permet
+     * d'afficher « La catégorie de permis choisie n'existe pas. » sous la
+     * bonne liste déroulante.
+     *
+     * @return array<int, int>
+     */
+    public function identifiantsExistants(): array
+    {
+        return array_map(
+            'intval',
+            $this->executer('SELECT id FROM CategoriePermis')
+                 ->fetchAll(PDO::FETCH_COLUMN)
+        );
+    }
+
+    // -----------------------------------------------------------------
+    // Écriture — réservée au gérant (voir routes/web.php)
+    // -----------------------------------------------------------------
+
+    /**
+     * Colonnes que le formulaire peut écrire. « id » n'y figure pas : un
+     * identifiant est attribué par la base, jamais saisi.
+     *
+     * @var array<int, string>
+     */
+    public const CHAMPS_MODIFIABLES = [
+        'code',
+        'libelle',
+        'heures_min_conduite',
+        'frais_formation_defaut',
+    ];
+
+    /** Codes de permis autorisés, miroir de la contrainte CHECK de la base. */
+    public const CODES_AUTORISES = ['A', 'B', 'C', 'D'];
+
+    /**
+     * Indique si un code (A, B, C ou D) est déjà attribué.
+     *
+     * La colonne code porte une contrainte UNIQUE : deux catégories « B »
+     * sont impossibles. On le vérifie avant d'écrire pour pouvoir dire
+     * « Le code B est déjà utilisé par la catégorie Véhicules légers »
+     * plutôt que de laisser remonter une erreur de doublon.
+     *
+     * @param int|null $saufIdentifiant à exclure du contrôle lors d'une
+     *                                  modification : une catégorie a le
+     *                                  droit de garder son propre code.
+     */
+    public function codeDejaUtilise(string $code, ?int $saufIdentifiant = null): bool
+    {
+        $sql = 'SELECT COUNT(*) FROM CategoriePermis WHERE code = :code';
+        $parametres = [':code' => $code];
+
+        if ($saufIdentifiant !== null) {
+            $sql .= ' AND id <> :sauf';
+            $parametres[':sauf'] = $saufIdentifiant;
+        }
+
+        return (int) $this->valeur($sql, $parametres) > 0;
+    }
+
+    /**
+     * Enregistre une nouvelle catégorie et renvoie son identifiant.
+     *
+     * @param array<string, mixed> $donnees valeurs déjà validées
+     */
+    public function creer(array $donnees): int
+    {
+        return $this->inserer($this->champsRetenus($donnees));
+    }
+
+    /**
+     * @param array<string, mixed> $donnees valeurs déjà validées
+     */
+    public function mettreAJour(int $identifiant, array $donnees): bool
+    {
+        return $this->modifier($identifiant, $this->champsRetenus($donnees));
+    }
+
+    /**
+     * Filtre les colonnes autorisées (protection contre l'envoi de champs
+     * non prévus par le formulaire).
+     *
+     * @param array<string, mixed> $donnees
+     * @return array<string, mixed>
+     */
+    private function champsRetenus(array $donnees): array
+    {
+        $retenus = [];
+
+        foreach (self::CHAMPS_MODIFIABLES as $champ) {
+            if (array_key_exists($champ, $donnees)) {
+                $retenus[$champ] = $donnees[$champ];
+            }
+        }
+
+        if ($retenus === []) {
+            throw new InvalidArgumentException(
+                'Aucune colonne modifiable fournie pour la catégorie.'
+            );
+        }
+
+        return $retenus;
+    }
+
+    /**
+     * Ce qui empêche de supprimer une catégorie.
+     *
+     * Deux clés étrangères sont en « ON DELETE RESTRICT » :
+     * Candidat.id_categorie et Vehicule.id_categorie. C'est voulu :
+     * supprimer la catégorie B alors que trente candidats y sont inscrits
+     * laisserait ces inscriptions sans signification.
+     *
+     * @return array<int, string>
+     */
+    public function obstaclesALaSuppression(int $identifiant): array
+    {
+        $obstacles = [];
+
+        $candidats = (int) $this->valeur(
+            'SELECT COUNT(*) FROM Candidat WHERE id_categorie = :id',
+            [':id' => $identifiant]
+        );
+
+        if ($candidats > 0) {
+            $obstacles[] = $candidats === 1
+                ? 'un candidat y est inscrit'
+                : "{$candidats} candidats y sont inscrits";
+        }
+
+        $vehicules = (int) $this->valeur(
+            'SELECT COUNT(*) FROM Vehicule WHERE id_categorie = :id',
+            [':id' => $identifiant]
+        );
+
+        if ($vehicules > 0) {
+            $obstacles[] = $vehicules === 1
+                ? 'un véhicule lui est rattaché'
+                : "{$vehicules} véhicules lui sont rattachés";
+        }
+
+        return $obstacles;
+    }
 }

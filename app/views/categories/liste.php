@@ -42,7 +42,23 @@
  */
 
 /** @var array<int, array<string, mixed>> $categories */
+
+/* L'écriture est réservée au gérant : les boutons n'apparaissent donc que
+   pour lui. Ce n'est pas la sécurité — c'est routes/web.php qui interdit
+   l'accès — mais il serait absurde de proposer à une secrétaire une
+   action qui se terminerait par un refus. */
+$peutModifier = Authentification::aLeRole('gerant');
 ?>
+
+<?php if ($peutModifier): ?>
+    <?php /* .d-flex + .justify-content-end pousse le bouton à droite,
+             au-dessus du tableau. */ ?>
+    <div class="d-flex justify-content-end mb-3">
+        <a class="btn btn-primary" href="<?= url('/categories/nouvelle') ?>">
+            <?= icone('plus', 16) ?>Nouvelle catégorie
+        </a>
+    </div>
+<?php endif; ?>
 
 <div class="ae-tableau-cadre">
     <table class="ae-tableau">
@@ -72,11 +88,21 @@
                     <td class="ae-nombre"><?= proteger((string) $categorie['heures_min_conduite']) ?> h</td>
                     <td class="ae-nombre"><?= proteger(montant($categorie['frais_formation_defaut'])) ?></td>
                     <td class="ae-nombre"><?= proteger((string) $categorie['nombre_candidats']) ?></td>
-                    <td class="text-end">
+                    <td class="text-end text-nowrap">
                         <a class="btn btn-sm btn-outline-secondary"
                            href="<?= url('/categories/' . (int) $categorie['id']) ?>">
                             Détail
                         </a>
+                        <?php if ($peutModifier): ?>
+                            <?php /* aria-label nomme la catégorie : huit
+                                     boutons « Modifier » identiques ne
+                                     disent rien à un lecteur d'écran. */ ?>
+                            <a class="btn btn-sm btn-outline-secondary"
+                               href="<?= url('/categories/' . (int) $categorie['id'] . '/modifier') ?>"
+                               aria-label="Modifier la catégorie <?= proteger($categorie['code']) ?>">
+                                <?= icone('crayon', 15) ?>
+                            </a>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -90,7 +116,7 @@
         Les heures de conduite minimum conditionnent l'autorisation de passer
         l'examen de conduite (règle de gestion n° 2), et les frais par défaut
         servent de base au calcul du solde d'un candidat (règle n° 4). Leur
-        modification sera réservée au gérant, à l'étape 7, une fois
-        l'authentification en place.
+        modification est réservée au gérant : la secrétaire et les moniteurs
+        consultent cette table, mais ne la modifient pas.
     </p>
 </div>

@@ -151,7 +151,7 @@ soutenance :
 
 | Manque | Conséquence |
 |---|---|
-| **Aucune table pour les compétences évaluées** par le moniteur | le module Progression, classé « Essentiel », et l'étape 4 du scénario de démonstration sont impossibles en l'état. Il faut compléter le schéma. |
+| ~~Aucune table pour les compétences évaluées~~ | **Corrigé le 6 décembre 2026** : ajout de `DomaineCompetence`, `Competence` et `Evaluation`, avec un barème à trois niveaux (`non_vu`, `a_travailler`, `acquis`). 18 compétences de référence et 288 évaluations dans le jeu de test. |
 | Diagramme de cas d'utilisation | livrable du jalon 1 |
 | MCD / MLD | livrable du jalon 1 |
 | Maquettes des écrans principaux | livrable du jalon 1 |
@@ -159,7 +159,7 @@ soutenance :
 | Rapport PDF | livrable du jalon 4 |
 | Tag `v1.0` | livrable du jalon 4 |
 | Choix des 2 bonus | impossible sans l'onglet « Projets » |
-| Troisième membre du groupe | la fiche parle de trinôme et de 3 membres, mais n'en nomme que 2 |
+| ~~Troisième membre du groupe~~ | **Tranché le 6 décembre 2026** : le sujet avait été dimensionné pour un trinôme, mais le projet est finalement réalisé **en binôme** par Djibo Tahirou Mariam et Saley Issa Abdoul Malik. Le périmètre élargi est conservé, et l'exigence des 8 tables liées est largement dépassée : il y en a 14. |
 
 ### Divergences de forme avec le cahier des charges initial
 

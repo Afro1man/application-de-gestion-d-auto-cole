@@ -65,6 +65,7 @@ SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 TRUNCATE TABLE Resultat;
+TRUNCATE TABLE Evaluation;
 TRUNCATE TABLE Presence;
 TRUNCATE TABLE Paiement;
 TRUNCATE TABLE Seance;
@@ -578,8 +579,94 @@ INSERT INTO Presence (id_seance, id_candidat, present) VALUES
     (74, 12, NULL),
     (75, 10, NULL);
 
+-- -----------------------------------------------------------------------------
+--  11. Évaluations des compétences
+-- -----------------------------------------------------------------------------
+--  Bilan de fin de séance : pour chaque candidat ayant suivi au moins une
+--  séance de conduite, le moniteur a renseigné les 18 compétences lors de sa
+--  dernière séance. Le niveau atteint dépend de son avancement réel, calculé
+--  à partir des heures validées et des heures exigées par sa catégorie : un
+--  candidat qui a fait toutes ses heures a presque tout acquis, un candidat
+--  qui débute a encore beaucoup de compétences non vues.
+
+CREATE TEMPORARY TABLE tmp_bilan (
+    id_candidat INT UNSIGNED NOT NULL,
+    id_presence INT UNSIGNED NOT NULL,
+    avancement  DECIMAL(6,3) NOT NULL
+);
+
+INSERT INTO tmp_bilan (id_candidat, id_presence, avancement)
+SELECT c.id,
+       (SELECT pr.id
+          FROM Presence pr
+          JOIN Seance s ON s.id = pr.id_seance
+         WHERE pr.id_candidat = c.id
+           AND s.type = 'conduite'
+           AND pr.present = TRUE
+         ORDER BY s.`date` DESC, s.heure_debut DESC
+         LIMIT 1),
+       h.heures / cp.heures_min_conduite
+FROM Candidat c
+JOIN CategoriePermis cp ON cp.id = c.id_categorie
+JOIN (
+    SELECT pr.id_candidat,
+           SUM(TIME_TO_SEC(TIMEDIFF(s.heure_fin, s.heure_debut))) / 3600 AS heures
+      FROM Presence pr
+      JOIN Seance s ON s.id = pr.id_seance
+     WHERE s.type = 'conduite' AND pr.present = TRUE
+     GROUP BY pr.id_candidat
+) h ON h.id_candidat = c.id;
+
+INSERT INTO Evaluation (id_presence, id_competence, niveau)
+SELECT b.id_presence,
+       k.id,
+       CASE
+           WHEN b.avancement >= 1.0
+                THEN CASE WHEN k.ordre <= 16 THEN 'acquis' ELSE 'a_travailler' END
+           WHEN b.avancement >= 0.5
+                THEN CASE WHEN k.ordre <=  9 THEN 'acquis'
+                          WHEN k.ordre <= 14 THEN 'a_travailler'
+                          ELSE 'non_vu' END
+           ELSE CASE WHEN k.ordre <=  4 THEN 'acquis'
+                     WHEN k.ordre <=  8 THEN 'a_travailler'
+                     ELSE 'non_vu' END
+       END
+FROM tmp_bilan b
+CROSS JOIN Competence k;
+
+DROP TEMPORARY TABLE tmp_bilan;
+
+-- Historique : Mariama (1) avait déjà été évaluée à sa quatrième séance.
+-- Ces lignes permettent de montrer une progression dans le temps, et pas
+-- seulement un état final.
+INSERT INTO Evaluation (id_presence, id_competence, niveau)
+SELECT p.id,
+       k.id,
+       CASE WHEN k.ordre <= 3 THEN 'acquis'
+            WHEN k.ordre <= 6 THEN 'a_travailler'
+            ELSE 'non_vu' END
+FROM Presence p
+CROSS JOIN Competence k
+WHERE p.id_candidat = 1 AND p.id_seance = 4;
+
+-- Quelques remarques écrites par les moniteurs. Chaque commentaire porte sur
+-- une compétence effectivement classée « à travailler » pour le candidat
+-- concerné : un commentaire sur une compétence non encore abordée n'aurait
+-- pas de sens.
+UPDATE Evaluation e JOIN Presence p ON p.id = e.id_presence
+SET e.commentaire = 'Observation à élargir : le regard reste trop proche du véhicule.'
+WHERE p.id_candidat = 3 AND e.id_competence = 6;
+
+UPDATE Evaluation e JOIN Presence p ON p.id = e.id_presence
+SET e.commentaire = 'Distances de sécurité souvent trop courtes en ville.'
+WHERE p.id_candidat = 14 AND e.id_competence = 8;
+
+UPDATE Evaluation e JOIN Presence p ON p.id = e.id_presence
+SET e.commentaire = 'Demi-tour à revoir une fois avant l''examen, le reste est acquis.'
+WHERE p.id_candidat = 1 AND e.id_competence = 17 AND p.id_seance = 10;
+
 -- =============================================================================
---  11. Contrôles
+--  12. Contrôles
 -- =============================================================================
 --  Ces requêtes ne modifient rien. Elles permettent de vérifier d'un coup
 --  d'oeil que le chargement s'est bien passé et que les scénarios annoncés
@@ -596,7 +683,9 @@ SELECT
     (SELECT COUNT(*) FROM Paiement)        AS paiements,
     (SELECT COUNT(*) FROM Examen)          AS examens,
     (SELECT COUNT(*) FROM Resultat)        AS resultats,
+    (SELECT COUNT(*) FROM Evaluation)      AS evaluations,
     (SELECT COUNT(*) FROM CategoriePermis) AS categories,
+    (SELECT COUNT(*) FROM Competence)      AS competences,
     (SELECT COUNT(*) FROM Configuration)   AS parametres;
 
 SELECT '--- Situation de chaque candidat au regard des regles de gestion ---' AS controle;
@@ -640,6 +729,32 @@ LEFT JOIN (
     SELECT id_candidat, SUM(montant) AS total_paye
     FROM Paiement GROUP BY id_candidat
 ) p ON p.id_candidat = c.id
+ORDER BY c.id;
+
+SELECT '--- Fiche de progression : niveau atteint sur les 18 competences ---' AS controle;
+-- Seule la dernière appréciation de chaque compétence compte : ROW_NUMBER()
+-- classe les évaluations par date de séance décroissante et on ne garde que
+-- la première. C'est la requête qui alimentera l'écran « Fiche progression ».
+SELECT
+    c.id,
+    CONCAT(c.prenom, ' ', c.nom)      AS candidat,
+    SUM(d.niveau = 'acquis')          AS acquis,
+    SUM(d.niveau = 'a_travailler')    AS a_travailler,
+    SUM(d.niveau = 'non_vu')          AS non_vu
+FROM Candidat c
+JOIN (
+    SELECT p.id_candidat,
+           e.id_competence,
+           e.niveau,
+           ROW_NUMBER() OVER (
+               PARTITION BY p.id_candidat, e.id_competence
+               ORDER BY s.`date` DESC, s.heure_debut DESC
+           ) AS rang
+    FROM Evaluation e
+    JOIN Presence p ON p.id = e.id_presence
+    JOIN Seance   s ON s.id = p.id_seance
+) d ON d.id_candidat = c.id AND d.rang = 1
+GROUP BY c.id, candidat
 ORDER BY c.id;
 
 -- =============================================================================

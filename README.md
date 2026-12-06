@@ -207,11 +207,12 @@ Quelques candidats illustrent chaque règle de gestion :
 
 - [x] **Étape 1** — Arborescence des dossiers et fichiers de base
 - [x] **Étape 2** — Script SQL de création de la base (`creation.sql`) :
-      11 tables, clés primaires et étrangères, `NOT NULL`, `UNIQUE`,
+      14 tables, clés primaires et étrangères, `NOT NULL`, `UNIQUE`,
       contraintes `CHECK`, normalisation en 3FN, données de référence
 - [x] **Étape 3** — Jeu de données de test (`donnees_test.sql`) :
       43 utilisateurs, 24 candidats, 20 moniteurs, 20 véhicules,
-      75 séances, 320 présences, 42 paiements, 20 examens, 24 résultats
+      75 séances, 320 présences, 42 paiements, 20 examens, 24 résultats,
+      288 évaluations de compétences
 - [ ] **Étape 4** — Connexion PHP/PDO (`config/database.php`)
 - [ ] **Étape 5** — Routeur MVC et contrôleur de base
 - [ ] **Étape 6** — Authentification et gestion des rôles

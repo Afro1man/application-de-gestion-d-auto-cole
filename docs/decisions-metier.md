@@ -233,6 +233,51 @@ d'horaire pour un moniteur, un véhicule ou un candidat, aucun véhicule
 employé pour une catégorie qui n'est pas la sienne, aucun véhicule
 indisponible planifié, et aucun examen de conduite passé sans le code.
 
+---
+
+## 9. Évaluation des compétences (ajouté le 6 décembre 2026)
+
+La fiche projet officielle classe le module « Progression » comme
+**Essentiel** et exige que le moniteur évalue les compétences du candidat.
+Aucune table ne le permettait : trois tables ont été ajoutées.
+
+### Barème retenu
+
+Le groupe a choisi une appréciation **à trois niveaux**, et non une note :
+
+| Niveau stocké | Signification |
+|---|---|
+| `non_vu` | compétence pas encore abordée |
+| `a_travailler` | abordée, pas encore maîtrisée |
+| `acquis` | maîtrisée |
+
+C'est plus proche des livrets d'apprentissage réels et plus rapide à saisir
+pour un moniteur, éventuellement sur un téléphone. La valeur est contrainte
+en base par un `CHECK`.
+
+### Les trois tables
+
+| Table | Rôle |
+|---|---|
+| `DomaineCompetence` | 4 domaines (maîtriser le véhicule, appréhender la route, circuler, conduite autonome) |
+| `Competence` | 18 compétences de référence, ordonnées selon la progression pédagogique |
+| `Evaluation` | l'appréciation d'une compétence pour un candidat lors d'une séance |
+
+### Pourquoi `Evaluation` ne référence pas directement le candidat
+
+`Evaluation` pointe vers `Presence`, et non vers `Seance` et `Candidat`
+séparément. Deux bénéfices :
+
+1. **La base interdit d'elle-même** d'évaluer un candidat sur une séance à
+   laquelle il n'était pas inscrit, par simple clé étrangère. Avec deux clés
+   séparées, rien n'aurait empêché cette incohérence.
+2. Le couple séance + candidat n'est stocké qu'une fois, ce qui évite la
+   redondance et respecte la 3FN.
+
+L'historique est conservé : une compétence peut être réévaluée à chaque
+séance, et la fiche de progression n'affiche que la dernière appréciation,
+obtenue par `ROW_NUMBER()` classé sur la date de séance décroissante.
+
 ### Remarque sur les identifiants de connexion
 
 La collation `utf8mb4_unicode_ci` étant insensible à la casse, `gerant.test`

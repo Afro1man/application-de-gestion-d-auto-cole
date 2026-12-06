@@ -52,6 +52,14 @@
 --      vers le compte de connexion, indispensable pour qu'un moniteur voie
 --      « son » planning et un candidat « son » dossier.
 --
+--  Trois tables ont été ajoutées pour le module « Progression », classé
+--  Essentiel dans la fiche projet du groupe : DomaineCompetence, Competence
+--  et Evaluation. Sans elles, le moniteur ne pourrait pas évaluer les
+--  compétences d'un candidat, ce qui est exigé par la fiche et fait partie
+--  du scénario de démonstration de la soutenance.
+--
+--  Le total est donc de 14 tables, pour un minimum de 8 exigé.
+--
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
@@ -80,6 +88,9 @@ SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS Resultat;
 DROP TABLE IF EXISTS Examen;
 DROP TABLE IF EXISTS Paiement;
+DROP TABLE IF EXISTS Evaluation;
+DROP TABLE IF EXISTS Competence;
+DROP TABLE IF EXISTS DomaineCompetence;
 DROP TABLE IF EXISTS Presence;
 DROP TABLE IF EXISTS Seance;
 DROP TABLE IF EXISTS Vehicule;
@@ -381,6 +392,104 @@ CREATE TABLE Presence (
 CREATE INDEX ix_presence_candidat ON Presence (id_candidat);
 
 -- -----------------------------------------------------------------------------
+--  Table DomaineCompetence — grandes familles de compétences
+-- -----------------------------------------------------------------------------
+--  Les compétences sont regroupées en domaines (maîtriser le véhicule,
+--  appréhender la route, etc.) pour structurer la fiche de progression.
+--  Le libellé du domaine est stocké une seule fois, et non répété sur
+--  chaque compétence : la 3FN est ainsi respectée.
+
+CREATE TABLE DomaineCompetence (
+    id      INT UNSIGNED     NOT NULL AUTO_INCREMENT,
+    libelle VARCHAR(80)      NOT NULL,
+    ordre   TINYINT UNSIGNED NOT NULL COMMENT 'Ordre affichage sur la fiche de progression',
+
+    CONSTRAINT pk_domaine        PRIMARY KEY (id),
+    CONSTRAINT uq_domaine_lib    UNIQUE (libelle),
+    CONSTRAINT uq_domaine_ordre  UNIQUE (ordre),
+    CONSTRAINT ck_domaine_lib    CHECK (CHAR_LENGTH(TRIM(libelle)) >= 3)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci
+  COMMENT = 'Domaines de competences';
+
+-- -----------------------------------------------------------------------------
+--  Table Competence — compétences évaluées par le moniteur
+-- -----------------------------------------------------------------------------
+--  Liste de référence, commune à toutes les catégories de permis. Le gérant
+--  peut l'enrichir sans toucher au code.
+
+CREATE TABLE Competence (
+    id         INT UNSIGNED     NOT NULL AUTO_INCREMENT,
+    id_domaine INT UNSIGNED     NOT NULL,
+    libelle    VARCHAR(120)     NOT NULL,
+    ordre      TINYINT UNSIGNED NOT NULL COMMENT 'Ordre de progression pedagogique',
+
+    CONSTRAINT pk_competence      PRIMARY KEY (id),
+    CONSTRAINT uq_competence_lib  UNIQUE (libelle),
+    CONSTRAINT uq_competence_ord  UNIQUE (ordre),
+
+    CONSTRAINT fk_competence_domaine FOREIGN KEY (id_domaine)
+        REFERENCES DomaineCompetence (id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+
+    CONSTRAINT ck_competence_lib CHECK (CHAR_LENGTH(TRIM(libelle)) >= 3)
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci
+  COMMENT = 'Referentiel des competences de conduite';
+
+CREATE INDEX ix_competence_domaine ON Competence (id_domaine);
+
+-- -----------------------------------------------------------------------------
+--  Table Evaluation — appréciation d'une compétence lors d'une séance
+-- -----------------------------------------------------------------------------
+--  C'est la table qui porte le module « Progression » de la fiche projet :
+--  à la fin d'une séance de conduite, le moniteur situe le candidat sur
+--  chaque compétence travaillée.
+--
+--  Le niveau est volontairement qualitatif, à trois valeurs, et non une
+--  note : c'est le choix du groupe, plus proche des livrets d'apprentissage
+--  réels et plus rapide à saisir.
+--
+--  POINT DE CONCEPTION : Evaluation ne référence pas le candidat et la
+--  séance séparément, mais la ligne de Presence qui les relie déjà. Cela
+--  garantit par clé étrangère qu'on ne peut pas évaluer un candidat sur une
+--  séance à laquelle il n'était pas inscrit, et évite de stocker deux fois
+--  la même information (3FN).
+
+CREATE TABLE Evaluation (
+    id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    id_presence   INT UNSIGNED NOT NULL COMMENT 'Le couple seance + candidat, via la feuille de presence',
+    id_competence INT UNSIGNED NOT NULL,
+    niveau        VARCHAR(12)  NOT NULL COMMENT 'non_vu, a_travailler ou acquis',
+    commentaire   VARCHAR(255) NULL     COMMENT 'Remarque libre du moniteur',
+
+    CONSTRAINT pk_evaluation PRIMARY KEY (id),
+
+    -- Une compétence n'est appréciée qu'une fois par séance et par candidat.
+    CONSTRAINT uq_evaluation UNIQUE (id_presence, id_competence),
+
+    CONSTRAINT fk_evaluation_presence FOREIGN KEY (id_presence)
+        REFERENCES Presence (id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    CONSTRAINT fk_evaluation_competence FOREIGN KEY (id_competence)
+        REFERENCES Competence (id)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+
+    CONSTRAINT ck_evaluation_niveau CHECK (niveau IN ('non_vu', 'a_travailler', 'acquis'))
+) ENGINE = InnoDB
+  DEFAULT CHARSET = utf8mb4
+  COLLATE = utf8mb4_unicode_ci
+  COMMENT = 'Appreciation des competences par seance';
+
+CREATE INDEX ix_evaluation_competence ON Evaluation (id_competence);
+
+-- -----------------------------------------------------------------------------
 --  Table Paiement — versements des candidats
 -- -----------------------------------------------------------------------------
 --  Seuls les espèces et le chèque sont acceptés (décision du groupe).
@@ -503,6 +612,36 @@ INSERT INTO Configuration (cle, valeur, libelle) VALUES
     ('places_max_conduite',     '2',                       'Nombre maximal de candidats dans une séance de conduite'),
     ('elements_par_page',       '20',                      'Nombre d''éléments affichés par page dans les listes'),
     ('solde_exige_pour_examen', '1',                       'Si 1, le solde doit être réglé pour s''inscrire à un examen');
+
+-- Domaines de compétences, dans l'ordre de la fiche de progression.
+INSERT INTO DomaineCompetence (id, libelle, ordre) VALUES
+    (1, 'Maîtriser le véhicule',                  1),
+    (2, 'Appréhender la route et la circulation', 2),
+    (3, 'Circuler dans des conditions variées',   3),
+    (4, 'Pratiquer une conduite autonome',        4);
+
+-- Référentiel des compétences évaluées par le moniteur. La colonne « ordre »
+-- suit la progression pédagogique : les premières compétences sont abordées
+-- dès les premières heures, les dernières juste avant l'examen.
+INSERT INTO Competence (id, id_domaine, libelle, ordre) VALUES
+    ( 1, 1, 'S''installer au poste de conduite',               1),
+    ( 2, 1, 'Démarrer et s''arrêter en sécurité',              2),
+    ( 3, 1, 'Doser l''accélération et le freinage',            3),
+    ( 4, 1, 'Utiliser la boîte de vitesses',                   4),
+    ( 5, 1, 'Diriger le véhicule en courbe',                   5),
+    ( 6, 2, 'Rechercher les indices utiles',                   6),
+    ( 7, 2, 'Respecter la signalisation',                      7),
+    ( 8, 2, 'Maintenir les distances de sécurité',             8),
+    ( 9, 2, 'Franchir une intersection',                       9),
+    (10, 2, 'Négocier un rond-point',                         10),
+    (11, 3, 'Circuler en agglomération',                      11),
+    (12, 3, 'Circuler hors agglomération',                    12),
+    (13, 3, 'Dépasser et être dépassé',                       13),
+    (14, 3, 'Conduire de nuit ou par visibilité réduite',     14),
+    (15, 4, 'Stationner en créneau',                          15),
+    (16, 4, 'Stationner en bataille',                         16),
+    (17, 4, 'Faire demi-tour en sécurité',                    17),
+    (18, 4, 'Conduire en autonomie sur un trajet complet',    18);
 
 -- =============================================================================
 --  Fin du script. Pour charger les données de démonstration, exécuter

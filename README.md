@@ -12,12 +12,17 @@ organisation des examens et consultation des résultats.
 |---|---|
 | **Projet** | Gestion d'une auto-école |
 | **Établissement** | ESCEP Niger |
-| **Filière** | Licence 3 — Génie Logiciel |
-| **Matière** | Interface Homme-Machine (IHM) |
+| **Filière** | Génie Logiciel (Licence 3) |
+| **Module** | Technologies et programmation Web |
+| **Année universitaire** | 2026-2027 |
 | **Groupe** | n° 11 |
-| **Membres** | Djibo Tahirou Mariam — Abdoul Malik Saley |
-| **Durée prévue** | 1 mois |
+| **Membres** | Djibo Tahirou Mariam — Saley Issa Abdoul Malik |
 | **Langue de l'interface** | Français uniquement |
+
+La fiche projet officielle du groupe est transcrite dans
+[docs/fiche-projet-g11.md](docs/fiche-projet-g11.md) : modules attendus,
+écrans à réaliser, scénario de démonstration de la soutenance, jalons et
+livrables.
 
 ---
 
@@ -188,6 +193,15 @@ Quelques candidats illustrent chaque règle de gestion :
 | Safia Ibrahim | code et conduite obtenus | formation terminée |
 
 ---
+
+## Jalons de la fiche projet
+
+| Jalon | Livrables | État |
+|---|---|---|
+| **1 — Analyse et conception** | Cahier des charges, diagramme de cas d'utilisation, MCD / MLD, maquettes, dépôt Git partagé | partiel : cahier des charges fait, le reste à produire |
+| **2 — Socle technique** | Base de données + données de test, authentification et rôles, CRUD de référence, gabarit responsive | base de données et données de test faites |
+| **3 — Cœur métier** | Planning sans conflit, paiements par tranches, progression, examens sous conditions, **2 bonus** | à faire |
+| **4 — Finalisation** | Tableau de bord, sécurité (CSRF, XSS, droits), tests des règles, README, rapport PDF, tag `v1.0`, soutenance | à faire |
 
 ## Avancement de la réalisation
 

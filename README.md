@@ -171,8 +171,18 @@ identifiants propres à chaque poste de travail.
 
 ### 5. Lancer l'application
 
-Démarrer **MySQL** depuis le panneau de contrôle XAMPP, puis lancer le
-serveur intégré de PHP depuis la racine du projet :
+Démarrer **MySQL** depuis le panneau de contrôle XAMPP, puis **double-cliquer
+sur `demarrer.bat`** à la racine du projet. Le script démarre le serveur et
+ouvre l'application dans le navigateur. Pour arrêter : fermer la fenêtre
+noire.
+
+En cas de problème, il vérifie lui-même que PHP est installé et que
+`config/config.php` existe, et affiche la marche à suivre.
+
+<details>
+<summary>Variante : lancer le serveur à la main</summary>
+
+Depuis la racine du projet :
 
 ```
 C:\xampp\php\php.exe -S localhost:8000 -t public public/index.php
@@ -184,11 +194,13 @@ C:\xampp\php\php.exe -S localhost:8000 -t public public/index.php
 > cherchant un fichier portant ce nom. Les feuilles de style, les scripts
 > et les images restent servis directement, sans passer par PHP.
 
-Ouvrir ensuite dans le navigateur :
+Ouvrir ensuite le navigateur à l'adresse :
 
 ```
 http://localhost:8000/
 ```
+
+</details>
 
 > **Variante avec Apache.** Si l'on préfère passer par Apache, créer une
 > jonction depuis `htdocs` vers le projet (commande à lancer une seule fois,
@@ -266,6 +278,40 @@ Quelques candidats illustrent chaque règle de gestion :
 - [ ] **Étape 9** — Intégration de FullCalendar
 - [ ] **Étape 10** — Tableaux de bord par rôle
 - [ ] **Étape 11** — Protection CSRF et passe de sécurité finale
+
+---
+
+## Pourquoi le projet ne contient aucun fichier `.html`
+
+Le projet ne contient pas de pages `.html` que l'on ouvrirait en
+double-cliquant. Ce n'est pas un oubli : c'est la conséquence directe de
+la pile imposée par le cahier des charges.
+
+Une page `.html` est un fichier figé : le serveur l'envoie tel quel. Nos
+pages, elles, changent à chaque visite — le nombre de candidats, le nom
+de l'utilisateur connecté, le menu qui dépend de son rôle. Il faut donc
+que quelqu'un les fabrique à la demande, et c'est le rôle de PHP.
+
+Le HTML du projet se trouve dans les **vues**, sous
+[app/views/](app/views/). Ce sont des fichiers `.php` composés de HTML
+dans lequel sont insérées de courtes instructions :
+
+```php
+<h1 class="ae-titre"><?= proteger($titre) ?></h1>
+```
+
+PHP exécute ce qui est entre `<?=` et `?>`, le remplace par la valeur,
+et envoie au navigateur du **HTML pur** : le navigateur ne reçoit jamais
+une ligne de PHP et ne sait même pas que PHP existe.
+
+Conséquence pratique : l'application s'ouvre bien dans Chrome, mais par
+une **adresse** (`http://localhost:8000/`) et non par un fichier. C'est
+`demarrer.bat` qui s'en charge. Sans serveur, Chrome afficherait le code
+source au lieu de la page.
+
+Ce découpage évite aussi de répéter le squelette HTML : il n'est écrit
+qu'une fois, dans `app/views/gabarit/`. Modifier le menu dans
+`entete.php` le modifie sur toutes les pages du site.
 
 ---
 

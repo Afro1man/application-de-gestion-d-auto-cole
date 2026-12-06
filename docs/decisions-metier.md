@@ -427,3 +427,94 @@ Le thème est choisi par l'utilisateur et mémorisé dans son navigateur
 d'exploitation qui s'applique. Un court script placé dans l'en-tête
 applique le thème avant le premier affichage, pour éviter que la page
 n'apparaisse en clair une fraction de seconde avant de passer en sombre.
+
+---
+
+## 12. Étape 6 — authentification et rôles
+
+### Les droits sont déclarés avec les routes
+
+Chaque ligne de `routes/web.php` indique qui a le droit d'accéder à la
+page : `'public'`, rien du tout (connecté, quel que soit le rôle), ou une
+liste de rôles. Le filtre `ControleAcces` applique la règle **avant** que
+le contrôleur ne soit instancié.
+
+L'autre solution — un appel du type `$this->exigerRole('gerant')` au début
+de chaque méthode — a été écartée : elle disperse la sécurité dans tous
+les contrôleurs, et il suffit d'un oubli dans une méthode sur quarante
+pour ouvrir une page à tout le monde, sans que rien ne le signale.
+
+### Le menu n'est pas une sécurité
+
+Le menu latéral n'affiche que les entrées correspondant au rôle. C'est un
+confort : un utilisateur qui taperait l'adresse à la main serait quand
+même arrêté par le filtre. Masquer un lien n'a jamais protégé une page, et
+les deux mécanismes sont volontairement distincts dans le code.
+
+### 403 et non 404 pour un accès refusé
+
+Un utilisateur connecté qui demande une page réservée à un autre rôle
+reçoit un **403**, avec l'indication des rôles autorisés et de son propre
+rôle. Répondre 404 l'aurait laissé croire à une faute de frappe. Le
+message est explicite, comme l'exige le cahier des charges.
+
+### Aucune divulgation des comptes existants
+
+Trois précautions, qui se complètent :
+
+1. Le message est identique pour un identifiant inconnu et pour un mot de
+   passe faux : « Identifiant ou mot de passe incorrect. »
+2. `password_verify()` est appelé même lorsque l'identifiant n'existe pas,
+   contre une empreinte factice. Sans cela, la réponse serait beaucoup
+   plus rapide pour un compte inexistant, et cette différence de temps
+   suffirait à dresser la liste des comptes réels.
+3. Le message « ce compte a été désactivé » n'apparaît qu'**après**
+   vérification du mot de passe. Affiché avant, il aurait révélé
+   l'existence du compte à quiconque en devine le nom.
+
+### Limitation des tentatives, et ses limites
+
+Cinq échecs déclenchent un blocage de deux minutes, avec un compte à
+rebours affiché. Le comptage se fait en session, donc dans un cookie :
+**quelqu'un qui efface ses cookies repart de zéro**. Une protection
+complète demanderait une table en base indexée sur l'adresse IP. C'est
+assumé et documenté plutôt que présenté comme une défense complète ; le
+dispositif gêne un essai manuel, pas un script déterminé.
+
+### Déconnexion en POST
+
+La déconnexion passe par un formulaire avec jeton CSRF, et non par un
+lien. Un lien en `GET` pourrait être déclenché à distance — une image
+pointant vers `/deconnexion` dans un courriel suffirait — et
+déconnecterait l'utilisateur sans son accord.
+
+### Ce que la session conserve
+
+Identifiant, login, rôle, nom affiché, et la fiche candidat ou moniteur
+correspondante. **Jamais l'empreinte du mot de passe.** Le rôle est relu
+en session à chaque requête ; si un compte change de rôle, l'utilisateur
+devra se reconnecter pour que le changement prenne effet — comportement
+accepté pour ce projet.
+
+### Pas de nom pour le gérant ni les secrétaires
+
+Ces comptes n'ont pas de fiche dans `Candidat` ni dans `Moniteur` : leur
+nom affiché est leur identifiant de connexion. Le message d'accueil en
+tient compte et dit simplement « Bienvenue. Vous êtes connecté en tant que
+Gérant. » plutôt que « Bienvenue gerant.malik ».
+
+### Accueil distinct pour le candidat
+
+Un candidat ne voit pas les chiffres de gestion de l'auto-école mais son
+propre espace. La distinction se limite pour l'instant à deux vues
+d'accueil ; les tableaux de bord complets par rôle sont prévus à
+l'étape 10.
+
+### Comptes de démonstration affichés sur la page de connexion
+
+La page de connexion propose la liste des comptes de démonstration, avec
+le mot de passe commun, **uniquement lorsque `Configuration::enDeveloppement()`
+renvoie vrai**. Le bloc disparaît dès que l'application passe en
+production. Il est là pour la soutenance : passer d'un rôle à l'autre sans
+aller chercher les identifiants dans le README. Le mot de passe, lui,
+n'est jamais prérempli automatiquement.

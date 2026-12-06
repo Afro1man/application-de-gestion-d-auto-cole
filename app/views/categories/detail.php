@@ -10,6 +10,38 @@
  * qu'examinera la logique métier de l'étape 8 : code obtenu, heures de
  * conduite effectuées et solde réglé.
  *
+ * ---------------------------------------------------------------------
+ * LA JAUGE D'AVANCEMENT
+ * ---------------------------------------------------------------------
+ * Bootstrap fournit .progress, mais sa barre fait 1 rem de haut et porte
+ * une bordure : beaucoup trop présente dans une cellule de tableau. La
+ * nôtre (.ae-jauge) fait 6 px, n'a pas de bordure et se remplit d'un
+ * dégradé dans la couleur d'accent. C'est le genre d'arbitrage qui
+ * distingue une interface soignée d'un assemblage de composants par
+ * défaut.
+ *
+ * La largeur du remplissage est écrite en style en ligne
+ * (style="width: 42%") : c'est le seul cas où cela se justifie, puisque
+ * la valeur est calculée pour chaque ligne et ne peut donc pas figurer
+ * dans la feuille de style. L'entier est forcé par (int) avant
+ * insertion, de sorte qu'aucune donnée de la base ne puisse se glisser
+ * dans l'attribut style.
+ *
+ * role="img" et aria-label sur la jauge : sans eux, un lecteur d'écran
+ * annoncerait deux div vides. L'attribut donne la phrase à lire.
+ *
+ * ---------------------------------------------------------------------
+ * CLASSES BOOTSTRAP UTILISÉES
+ * ---------------------------------------------------------------------
+ *   .row .g-3 .col-6 .col-lg-3   grille : deux tuiles par ligne sur
+ *                                téléphone, quatre à partir de 992 px.
+ *   .d-flex .justify-content-between   place les deux textes de la jauge
+ *                                aux extrémités de la cellule.
+ *   .d-block                     passe un <span> en bloc, pour que la
+ *                                date d'inscription aille à la ligne.
+ *   .mt-2 .mb-1 .mb-3 .mb-0      marges verticales.
+ *   .btn-sm .btn-outline-secondary   bouton de retour.
+ *
  * Groupe n° 11 — Djibo Tahirou Mariam, Saley Issa Abdoul Malik
  */
 

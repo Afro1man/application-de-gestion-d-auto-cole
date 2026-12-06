@@ -157,6 +157,10 @@ if (!function_exists('icone')) {
             'alerte'      => '<path d="M12 4.2 2.9 19.8h18.2z"/><path d="M12 10v4.2"/><path d="M12 17.2h.01"/>',
             'information' => '<circle cx="12" cy="12" r="8.8"/><path d="M12 11.2v5.6"/><path d="M12 7.8h.01"/>',
             'boussole'    => '<circle cx="12" cy="12" r="8.8"/><path d="m15.2 8.8-2.4 4.8-4.8 2.4 2.4-4.8z"/>',
+            // Porte avec une flèche vers l'extérieur : la déconnexion.
+            'sortie'      => '<path d="M14 4.2h4.2a1.8 1.8 0 0 1 1.8 1.8v12a1.8 1.8 0 0 1-1.8 1.8H14"/><path d="m9 8-4 4 4 4"/><path d="M5 12h10"/>',
+            // Cadenas : les pages protégées et la page de connexion.
+            'cadenas'     => '<rect x="4.5" y="10.5" width="15" height="9.5" rx="2.2"/><path d="M8.2 10.5V7.8a3.8 3.8 0 0 1 7.6 0v2.7"/>',
         ];
 
         if (!isset($dessins[$nom])) {

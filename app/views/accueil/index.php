@@ -7,6 +7,45 @@
  *   $reussite   taux de réussite par type d'examen
  *   $categories catégories de permis avec leur effectif
  *
+ * ---------------------------------------------------------------------
+ * LA GRILLE DE BOOTSTRAP, UTILISÉE PARTOUT DANS CETTE PAGE
+ * ---------------------------------------------------------------------
+ * Bootstrap découpe la largeur disponible en 12 colonnes. On déclare
+ * combien de douzièmes un bloc occupe, et à partir de quelle taille
+ * d'écran.
+ *
+ *   .row        ouvre une ligne de la grille.
+ *   .g-3        « gutter » : l'espace entre les colonnes, ici 1 rem.
+ *               Il est obtenu par des marges intérieures sur les
+ *               colonnes, compensées par une marge négative sur la
+ *               ligne : les blocs des deux bords restent donc alignés
+ *               sur le reste de la page.
+ *   .col-6      6 douzièmes, soit la moitié, à TOUTES les tailles
+ *               d'écran, y compris les plus petites.
+ *   .col-lg-3   3 douzièmes (un quart) à partir de 992 px.
+ *   .col-sm-6   la moitié à partir de 576 px.
+ *   .col-xl-3   un quart à partir de 1200 px.
+ *
+ * Les points de rupture se cumulent et s'appliquent « à partir de » :
+ * col-6 col-lg-3 veut donc dire « deux tuiles par ligne sur téléphone,
+ * quatre sur ordinateur ». Tout le responsive de cette page tient dans
+ * ces deux classes — aucune media query n'a été écrite.
+ *
+ * Autres classes utilisées ici :
+ *   .mb-4 .mb-3 .mb-2 .mb-1 .mb-0   marge basse, de 1,5 rem à 0.
+ *   .ps-3                           marge intérieure gauche (padding-start),
+ *                                   pour décaler la liste numérotée.
+ *   .d-flex .align-items-center     conteneur flex, éléments centrés
+ *   .justify-content-between        verticalement et repoussés aux deux
+ *                                   extrémités.
+ *   .fw-semibold .fw-normal         graisse du texte.
+ *   .text-uppercase                 texte en capitales.
+ *   .h6                             donne à un titre la taille d'un h6
+ *                                   sans changer son niveau dans le
+ *                                   document : la hiérarchie h1 → h2
+ *                                   reste correcte pour les lecteurs
+ *                                   d'écran, seule l'apparence change.
+ *
  * Groupe n° 11 — Djibo Tahirou Mariam, Saley Issa Abdoul Malik
  */
 

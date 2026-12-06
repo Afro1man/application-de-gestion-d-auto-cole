@@ -26,7 +26,7 @@ final class Routeur
 {
     /**
      * Routes enregistrées.
-     * @var array<int, array{methode: string, motif: string, action: array{0: string, 1: string}, chemin: string}>
+     * @var array<int, array{methode: string, motif: string, action: array{0: string, 1: string}, chemin: string, acces: array<int, string>|string|null}>
      */
     private array $routes = [];
 
@@ -38,29 +38,42 @@ final class Routeur
 
     /**
      * Charge la table des routes telle qu'elle est écrite dans
-     * routes/web.php : [['GET', '/', [Controleur::class, 'methode']], …]
+     * routes/web.php :
+     *   [['GET', '/', [Controleur::class, 'methode'], accès], …]
      *
-     * @param array<int, array{0: string, 1: string, 2: array{0: string, 1: string}}> $routes
+     * Le quatrième élément, facultatif, décrit qui a le droit d'accéder à
+     * la page (voir ControleAcces) :
+     *   'public'                 accessible sans être connecté
+     *   absent ou null           réservé aux utilisateurs connectés
+     *   ['gerant', 'secretaire'] réservé à ces rôles
+     *
+     * @param array<int, array{0: string, 1: string, 2: array{0: string, 1: string}, 3?: array<int, string>|string|null}> $routes
      */
     public function charger(array $routes): void
     {
         foreach ($routes as $route) {
-            $this->ajouter($route[0], $route[1], $route[2]);
+            $this->ajouter($route[0], $route[1], $route[2], $route[3] ?? null);
         }
     }
 
     /**
      * Enregistre une route.
      *
-     * @param array{0: string, 1: string} $action [nom de la classe, nom de la méthode]
+     * @param array{0: string, 1: string}    $action [nom de la classe, nom de la méthode]
+     * @param array<int, string>|string|null $acces  déclaration d'autorisation
      */
-    public function ajouter(string $methodeHttp, string $chemin, array $action): void
-    {
+    public function ajouter(
+        string $methodeHttp,
+        string $chemin,
+        array $action,
+        array|string|null $acces = null
+    ): void {
         $this->routes[] = [
             'methode' => strtoupper($methodeHttp),
             'motif'   => $this->construireMotif($chemin),
             'action'  => $action,
             'chemin'  => $chemin,
+            'acces'   => $acces,
         ];
     }
 
@@ -105,7 +118,7 @@ final class Routeur
     /**
      * Cherche la route correspondant à la requête.
      *
-     * @return array{action: array{0: string, 1: string}, parametres: array<string, string>}|null
+     * @return array{action: array{0: string, 1: string}, parametres: array<string, string>, acces: array<int, string>|string|null}|null
      */
     public function resoudre(string $methodeHttp, string $chemin): ?array
     {
@@ -123,7 +136,11 @@ final class Routeur
                     ARRAY_FILTER_USE_KEY
                 );
 
-                return ['action' => $route['action'], 'parametres' => $parametres];
+                return [
+                    'action'     => $route['action'],
+                    'parametres' => $parametres,
+                    'acces'      => $route['acces'],
+                ];
             }
         }
 
@@ -168,6 +185,14 @@ final class Routeur
             }
 
             $erreur->pageIntrouvable($chemin);
+            return;
+        }
+
+        // La route existe : avant d'exécuter quoi que ce soit, on vérifie
+        // que l'utilisateur a le droit de voir cette page. Le filtre se
+        // charge lui-même de rediriger vers la connexion ou d'afficher la
+        // page 403 ; il nous dit simplement s'il faut continuer.
+        if (!ControleAcces::autorise($route['acces'], $chemin)) {
             return;
         }
 

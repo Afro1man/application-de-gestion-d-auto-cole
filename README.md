@@ -93,6 +93,18 @@ AUTO_ECOLE_G11/
 | **Moniteur** | Consultation de son planning et de ses candidats, saisie des présences, évaluation des compétences |
 | **Candidat** | Consultation de ses informations, de son planning, de ses paiements, de sa progression et de ses résultats d'examen |
 
+Les droits ne sont pas éparpillés dans les contrôleurs : ils sont
+déclarés **route par route** dans [routes/web.php](routes/web.php), à
+côté de l'adresse concernée, et appliqués par
+[app/middleware/ControleAcces.php](app/middleware/ControleAcces.php)
+avant même que le contrôleur ne soit créé. On lit donc d'un seul coup
+d'œil qui a accès à quoi, et il n'est pas possible d'ouvrir une page par
+oubli d'un contrôle.
+
+Le menu latéral s'adapte lui aussi au rôle, mais ce n'est qu'un confort
+d'affichage : **masquer un lien n'a jamais protégé une page**. La seule
+protection réelle est celle du filtre.
+
 ---
 
 ## Règles de gestion appliquées
@@ -244,7 +256,10 @@ Quelques candidats illustrent chaque règle de gestion :
       unique, autochargement des classes, routeur avec paramètres typés
       (`{id:entier}`), contrôleur et modèle de base, gabarit responsive
       Bootstrap 5 servi en local, pages d'erreur 403, 404, 405 et 500
-- [ ] **Étape 6** — Authentification et gestion des rôles
+- [x] **Étape 6** — Authentification et gestion des rôles : connexion par
+      `password_verify()`, jeton CSRF, limitation des tentatives,
+      régénération de la session, filtre d'accès déclaré route par route,
+      menu adapté au rôle, pages 403 et déconnexion sécurisée
 - [ ] **Étape 7** — CRUD : Candidat, CategoriePermis, Moniteur, Vehicule,
       Seance, Presence, Paiement, Examen, Resultat
 - [ ] **Étape 8** — Logique métier (heures, paiements, éligibilité aux examens)
@@ -286,3 +301,11 @@ et une seule couleur d'accent.
 - Échappement de l'affichage avec `htmlspecialchars()`
 - Jeton CSRF sur les formulaires de modification
 - Sessions sécurisées (`httponly`, `samesite`)
+- Identifiant de session régénéré à la connexion et à la déconnexion
+  (protection contre la fixation de session)
+- Message d'erreur identique pour un identifiant inconnu et pour un
+  mot de passe faux, et temps de réponse constant : impossible de
+  deviner quels comptes existent
+- Nombre de tentatives de connexion limité à cinq, puis blocage de deux
+  minutes
+- Déconnexion par formulaire `POST` avec jeton CSRF, jamais par un lien

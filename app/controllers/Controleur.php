@@ -41,7 +41,6 @@ abstract class Controleur
 
         // Valeurs par défaut du gabarit, que la vue peut remplacer.
         $titre = $donnees['titre'] ?? 'Auto-école — Groupe 11';
-        $sousTitre = $donnees['sous_titre'] ?? '';
         $messages = $this->recupererMessages();
 
         // extract() transforme ['candidats' => [...]] en $candidats : la vue
@@ -51,6 +50,32 @@ abstract class Controleur
         require RACINE . '/app/views/gabarit/entete.php';
         require $fichier;
         require RACINE . '/app/views/gabarit/pied.php';
+    }
+
+    /**
+     * Affiche une vue dans le gabarit allégé : ni menu latéral, ni barre
+     * supérieure, le contenu centré dans la page.
+     *
+     * Utilisé par la page de connexion. Afficher le menu à quelqu'un qui
+     * n'est pas encore identifié n'aurait pas de sens : aucun de ses liens
+     * ne lui serait accessible.
+     *
+     * @param array<string, mixed> $donnees
+     */
+    protected function rendreSansMenu(string $vue, array $donnees = [], int $codeHttp = 200): void
+    {
+        $fichier = $this->fichierDeVue($vue);
+
+        http_response_code($codeHttp);
+
+        $titre = $donnees['titre'] ?? 'Auto-école — Groupe 11';
+        $messages = $this->recupererMessages();
+
+        extract($donnees, EXTR_SKIP);
+
+        require RACINE . '/app/views/gabarit/entete_simple.php';
+        require $fichier;
+        require RACINE . '/app/views/gabarit/pied_simple.php';
     }
 
     /**

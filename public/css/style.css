@@ -15,8 +15,72 @@
      4. Composants : cartes, tuiles de chiffres, tableaux, étiquettes
      5. Boutons, formulaires et messages
      6. Accessibilité et impression
+     7. Authentification : bloc utilisateur et page de connexion
 
    Groupe n° 11 — Djibo Tahirou Mariam, Saley Issa Abdoul Malik
+   ======================================================================= */
+
+/* =======================================================================
+   COMMENT CE STYLE EST CONSTRUIT
+   -----------------------------------------------------------------------
+   Cette section n'a aucun effet sur l'affichage : elle explique les
+   choix faits, pour qu'ils puissent être défendus et repris.
+
+   1. LES SEPT RÈGLES DU STYLE ADOPTÉ
+      Nous avons suivi les conventions de l'interface d'administration
+      moderne, celle que l'on retrouve dans les bibliothèques de
+      composants actuelles (style dit « 21st ») :
+
+      a. Un trait plutôt qu'une ombre. Les blocs sont délimités par une
+         bordure de 1 px très claire (--ae-trait) et non par une ombre
+         portée. L'ombre n'est utilisée qu'à très faible intensité, pour
+         décoller légèrement l'objet de son fond.
+      b. Une seule couleur d'accent. Tout le reste est gris neutre. La
+         couleur signale l'action et l'élément actif ; si tout est
+         coloré, plus rien ne ressort. Notre accent est l'orange
+         (--ae-accent), choisi pour le rappel au drapeau du Niger.
+      c. Des gris chauds. La gamme de gris tire légèrement vers le brun
+         (#fafaf9, #e7e5e4, #1c1917) plutôt que vers le bleu : associée à
+         un accent orange, elle donne un ensemble plus cohérent qu'un gris
+         neutre pur.
+      d. Des arrondis réguliers et francs : 8, 10, 14 et 18 px selon la
+         taille de l'objet. Un petit bouton très arrondi paraît mou, un
+         grand panneau peu arrondi paraît raide.
+      e. Des titres légèrement resserrés (letter-spacing négatif) et un
+         corps de texte aéré (line-height 1.6). C'est ce contraste qui
+         donne l'impression de « soin typographique ».
+      f. Des chiffres à chasse fixe (font-variant-numeric: tabular-nums)
+         dans les tableaux et les tuiles : les colonnes de montants
+         restent alignées, chiffre sous chiffre.
+      g. Des transitions courtes, 160 ms. Au-delà, l'interface paraît
+         lente ; en deçà, le changement n'est pas perçu.
+
+   2. COMMENT NOUS NOUS ARTICULONS AVEC BOOTSTRAP
+      Bootstrap apporte la grille responsive, les composants (tiroir,
+      alertes, blocs repliables) et leur comportement JavaScript. Nous ne
+      le remplaçons pas, nous le réglons, de trois façons :
+
+      a. Par ses propres variables CSS. Bootstrap 5.3 expose
+         --bs-body-bg, --bs-border-color, --bs-btn-bg… Les redéfinir est
+         la méthode prévue par ses auteurs : nos couleurs se propagent
+         alors dans ses composants sans qu'aucune de ses règles ne soit
+         réécrite. C'est ce que fait le bloc :root ci-dessous.
+      b. Par l'ordre de chargement. Notre feuille est liée APRÈS celle de
+         Bootstrap : à spécificité égale, la dernière règle lue l'emporte.
+         Aucun !important n'a donc été nécessaire dans ce fichier, en
+         dehors du bloc « animations réduites », où il est justifié.
+      c. Par nos propres classes, toutes préfixées .ae-. Le préfixe
+         garantit qu'aucun nom n'entrera jamais en collision avec ceux de
+         Bootstrap, aujourd'hui ou après une mise à jour.
+
+   3. LE MODE SOMBRE
+      Il ne redéfinit aucune règle : il redéfinit seulement les jetons,
+      dans le bloc [data-bs-theme="dark"]. Toutes les règles du fichier
+      étant écrites en fonction de ces jetons, l'interface entière bascule
+      d'un seul coup. C'est le principal intérêt de travailler par jetons
+      plutôt qu'en écrivant les couleurs à chaque endroit.
+      L'attribut data-bs-theme est celui de Bootstrap 5.3 : le même
+      interrupteur commande donc ses composants et les nôtres.
    ======================================================================= */
 
 /* -----------------------------------------------------------------------
@@ -724,4 +788,198 @@ a:hover {
     .ae-tableau-cadre {
         box-shadow: none;
     }
+}
+
+/* -----------------------------------------------------------------------
+   7. Authentification
+   -----------------------------------------------------------------------
+   Deux ensembles : le bloc d'identité placé dans la barre supérieure une
+   fois l'utilisateur connecté, et la page de connexion, qui utilise un
+   gabarit allégé sans menu.
+   -------------------------------------------------------------------- */
+
+/* --- Bloc utilisateur dans la barre supérieure ----------------------- */
+
+.ae-barre-actions {
+    display: flex;
+    align-items: center;
+    /* gap remplace les marges entre les éléments : la valeur ne s'applique
+       qu'ENTRE eux, jamais aux extrémités, donc pas d'espace parasite au
+       bord de la barre. */
+    gap: 0.5rem;
+}
+
+.ae-utilisateur {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.2rem 0.6rem 0.2rem 0.2rem;
+    border: 1px solid var(--ae-trait);
+    border-radius: 999px;
+    background-color: var(--ae-surface);
+}
+
+/* Pastille d'initiales. Le dégradé reprend celui du sigle de la marque :
+   deux objets de même nature se ressemblent, c'est ce qui donne à
+   l'ensemble son air de famille. */
+.ae-utilisateur-pastille {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-image: linear-gradient(140deg, var(--ae-accent), var(--ae-accent-fort));
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.ae-utilisateur-texte {
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.ae-utilisateur-nom {
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ae-utilisateur-role {
+    color: var(--ae-texte-doux);
+    font-size: 0.72rem;
+}
+
+/* --- Page de connexion ----------------------------------------------- */
+
+/* Le gabarit allégé n'a ni menu ni barre : le corps de page devient
+   lui-même le centreur. min-height:100vh garantit un centrage vertical
+   même quand le contenu est court. */
+.ae-page-simple {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 1.5rem 1rem;
+    /* Halo coloré très discret derrière la carte : deux dégradés radiaux
+       superposés au fond uni. Une touche de couleur sans bruit visuel. */
+    background-image:
+        radial-gradient(60rem 30rem at 50% -10rem,
+                        var(--ae-accent-fond), transparent 70%);
+}
+
+.ae-conteneur-simple {
+    width: 100%;
+    max-width: 420px;
+}
+
+.ae-carte-connexion {
+    padding: 1.6rem 1.5rem;
+    border-radius: var(--ae-rayon-lg);
+    /* Ombre plus marquée que sur les cartes ordinaires : la carte doit se
+       détacher nettement, c'est le seul objet de la page. */
+    box-shadow: var(--ae-ombre-2);
+}
+
+.ae-connexion-marque {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 1.4rem;
+}
+
+.ae-connexion-titre {
+    margin-bottom: 0.25rem;
+    font-size: 1.35rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+}
+
+.ae-connexion-intro {
+    margin-bottom: 1.3rem;
+    color: var(--ae-texte-doux);
+    font-size: 0.875rem;
+}
+
+.ae-connexion-note {
+    margin-bottom: 0.6rem;
+    color: var(--ae-texte-doux);
+    font-size: 0.78rem;
+}
+
+.ae-separateur {
+    margin: 1.3rem 0 1rem;
+    border: 0;
+    border-top: 1px solid var(--ae-trait);
+    opacity: 1; /* Bootstrap applique .25 par défaut sur <hr> */
+}
+
+/* Identifiant de démonstration cliquable : présenté comme du texte, il
+   se comporte comme un bouton (il recopie le login dans le formulaire). */
+.ae-bouton-copie {
+    padding: 0.1rem 0.4rem;
+    border: 1px dashed var(--ae-trait-fort);
+    border-radius: var(--ae-rayon-xs);
+    background: none;
+    color: var(--ae-accent-fort);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.78rem;
+    transition: background-color var(--ae-transition);
+}
+
+.ae-bouton-copie:hover {
+    background-color: var(--ae-accent-fond);
+}
+
+.ae-tableau-demo {
+    --bs-table-bg: transparent;
+    margin-bottom: 0;
+    font-size: 0.8rem;
+}
+
+.ae-tableau-demo th {
+    color: var(--ae-texte-doux);
+    font-weight: 600;
+}
+
+.ae-mention-legale {
+    margin: 1.25rem 0 0;
+    color: var(--ae-texte-doux);
+    font-size: 0.72rem;
+    text-align: center;
+}
+
+/* Champs de formulaire : on réaligne ceux de Bootstrap sur nos jetons,
+   plutôt que de les redéfinir entièrement. Bootstrap 5.3 expose ses
+   propres variables, c'est le point d'entrée prévu pour cela. */
+.form-control,
+.form-select {
+    border-color: var(--ae-trait-fort);
+    border-radius: var(--ae-rayon-sm);
+    background-color: var(--ae-surface);
+    color: var(--ae-texte);
+    padding: 0.5rem 0.75rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--ae-accent);
+    /* L'anneau de focus de Bootstrap est bleu par défaut : on le repasse
+       dans la couleur d'accent du projet. */
+    box-shadow: 0 0 0 3px var(--ae-accent-fond);
+}
+
+.form-label {
+    margin-bottom: 0.3rem;
+    color: var(--ae-texte-moyen);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+/* Dans un .input-group, Bootstrap colle le bouton au champ. Notre bouton
+   doit alors reprendre exactement la même bordure, sinon la soudure se
+   voit. */
+.input-group .btn-outline-secondary {
+    border-color: var(--ae-trait-fort);
 }

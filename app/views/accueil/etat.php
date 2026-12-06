@@ -11,6 +11,21 @@
  *   $chiffres    volumétrie de la base
  *   $extensions  extensions PHP requises
  *
+ * ---------------------------------------------------------------------
+ * CLASSES BOOTSTRAP UTILISÉES ICI
+ * ---------------------------------------------------------------------
+ *   .row .g-3            ligne de grille et espacement d'1 rem.
+ *   .col-lg-7 / .col-lg-5   à partir de 992 px, la page se partage en
+ *                        deux colonnes de 7 et 5 douzièmes ; en dessous,
+ *                        les blocs s'empilent sur toute la largeur.
+ *                        Le total fait bien 12.
+ *   .mb-3 / .mt-3        marges verticales de 1 rem.
+ *
+ * Les listes de valeurs sont des <dl> (listes de définitions), et non
+ * des tableaux : il s'agit de couples intitulé / valeur, pas de données
+ * à deux dimensions. Chaque couple est enveloppé dans un <div> pour
+ * pouvoir le mettre en ligne avec flex (voir .ae-definitions).
+ *
  * Groupe n° 11 — Djibo Tahirou Mariam, Saley Issa Abdoul Malik
  */
 

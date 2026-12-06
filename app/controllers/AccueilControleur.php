@@ -16,6 +16,19 @@ final class AccueilControleur extends Controleur
 {
     public function index(): void
     {
+        // Un candidat n'a rien à faire avec les chiffres de gestion de
+        // l'auto-école : il voit son propre espace. Les tableaux de bord
+        // complets, propres à chaque rôle, seront construits à l'étape 10 ;
+        // pour l'instant la distinction se limite à ces deux accueils.
+        if (Authentification::aLeRole('candidat')) {
+            $this->rendre('accueil/candidat', [
+                'titre'      => 'Mon espace',
+                'sous_titre' => 'Bienvenue ' . Authentification::nomAffiche(),
+            ]);
+
+            return;
+        }
+
         $statistiques = new StatistiqueModele();
         $categories = new CategoriePermisModele();
 

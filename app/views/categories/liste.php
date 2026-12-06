@@ -5,6 +5,39 @@
  * Variable fournie par CategorieControleur::liste() :
  *   $categories  catégories avec leur effectif
  *
+ * ---------------------------------------------------------------------
+ * POURQUOI CE TABLEAU N'UTILISE PAS .table DE BOOTSTRAP
+ * ---------------------------------------------------------------------
+ * Bootstrap propose la classe .table. Nous utilisons la nôtre,
+ * .ae-tableau, pour trois raisons visibles à l'écran :
+ *   - l'en-tête est en petites capitales grises sur fond légèrement
+ *     teinté, au lieu d'être en gras noir ;
+ *   - les lignes ne sont séparées que par un trait de 1 px très clair,
+ *     sans bordure extérieure ;
+ *   - le tout est enfermé dans .ae-tableau-cadre, qui arrondit les
+ *     angles et fait défiler le tableau horizontalement sur petit écran
+ *     (overflow-x: auto) plutôt que de laisser la page déborder.
+ * C'est exactement le traitement attendu dans le style retenu.
+ *
+ * Classes Bootstrap tout de même employées ici :
+ *   .btn .btn-sm .btn-outline-secondary   bouton de petite taille, en
+ *                                         version contour.
+ *   .text-end                             aligne le contenu à droite.
+ *   .fw-semibold                          demi-gras.
+ *   .visually-hidden                      masque un texte à l'écran mais
+ *                                         le laisse lisible par les
+ *                                         lecteurs d'écran. Utilisé pour
+ *                                         la légende du tableau et pour
+ *                                         l'en-tête de la colonne des
+ *                                         boutons, qui n'a pas de titre
+ *                                         visible.
+ *
+ * La balise <caption> est la légende normalisée d'un tableau HTML : elle
+ * est annoncée avant le contenu par les lecteurs d'écran, qui savent
+ * alors de quoi traite le tableau. <th scope="col"> indique que chaque
+ * cellule d'en-tête décrit une colonne — sans quoi la lecture cellule par
+ * cellule devient incompréhensible.
+ *
  * Groupe n° 11 — Djibo Tahirou Mariam, Saley Issa Abdoul Malik
  */
 

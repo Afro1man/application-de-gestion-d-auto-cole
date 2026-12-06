@@ -19,6 +19,9 @@ organisation des examens et consultation des résultats.
 | **Membres** | Djibo Tahirou Mariam — Saley Issa Abdoul Malik |
 | **Langue de l'interface** | Français uniquement |
 
+**Dépôt Git** :
+<https://github.com/Afro1man/application-de-gestion-d-auto-cole>
+
 La fiche projet officielle du groupe est transcrite dans
 [docs/fiche-projet-g11.md](docs/fiche-projet-g11.md) : modules attendus,
 écrans à réaliser, scénario de démonstration de la soutenance, jalons et

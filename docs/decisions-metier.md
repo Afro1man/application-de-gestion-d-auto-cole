@@ -518,3 +518,77 @@ renvoie vrai**. Le bloc disparaît dès que l'application passe en
 production. Il est là pour la soutenance : passer d'un rôle à l'autre sans
 aller chercher les identifiants dans le README. Le mot de passe, lui,
 n'est jamais prérempli automatiquement.
+
+---
+
+## 13. Pourquoi PHP, et non du HTML/CSS/JS seul
+
+La question s'est posée deux fois pendant le développement : la fiche
+projet ne nomme aucune technologie, et tous les TP du module faits
+jusque-là sont en HTML/CSS/JavaScript pur. Voici la réponse, avec ses
+pièces justificatives, pour qu'elle puisse être donnée telle quelle à la
+soutenance.
+
+### Ce que la fiche projet dit — et ne dit pas
+
+Le classeur `fiche11.xlsx` ne contient **aucune** mention de PHP, MySQL,
+MariaDB, Bootstrap, PDO ni MVC. Il serait donc faux d'affirmer que la
+fiche « impose PHP ».
+
+En revanche elle exige, mot pour mot, deux choses qu'une application
+purement côté navigateur ne peut pas fournir :
+
+> « Base de données + script de données de test, authentification et
+> rôles, CRUD des entités de référence, gabarit (layout) responsive »
+
+> « Conditions d'inscription à l'examen vérifiées **côté serveur** »
+
+Sans serveur, il n'y a rien « côté serveur » à faire vérifier. Sans
+système de gestion de base de données, il n'y a pas de « script de
+données de test » au sens habituel. Et une authentification écrite
+uniquement en JavaScript se contourne en ouvrant la console du
+navigateur : ce n'est pas une authentification.
+
+### Ce que le plan du cours dit
+
+Le module **Technologies et programmation Web** comporte quatre
+chapitres :
+
+| Chapitre | Intitulé |
+|---|---|
+| 1 | Internet, le Web et le modèle client-serveur |
+| 2 | HTML et CSS : structurer et mettre en forme une page |
+| 3 | JavaScript : programmer côté client |
+| 4 | **PHP : programmer côté serveur** |
+
+Les travaux pratiques réalisés avant le projet (`hello.html`,
+`tableau.html`, `dashboard.html`, « gestion courrier ») correspondent aux
+chapitres 2 et 3, ce qui explique qu'ils soient en HTML/CSS/JS pur. La
+formule « côté serveur » employée par la fiche est exactement le titre du
+chapitre 4.
+
+Le projet est donc la synthèse des quatre chapitres, et non l'application
+d'un seul.
+
+### Ce que le projet contient effectivement
+
+Les quatre chapitres sont tous représentés, ce qui se montre en ouvrant
+quatre fichiers :
+
+| Chapitre | Où le voir |
+|---|---|
+| 1 — client-serveur | `public/index.php` : point d'entrée unique, routage des requêtes HTTP |
+| 2 — HTML et CSS | `app/views/` pour le HTML, `public/css/style.css` pour le CSS |
+| 3 — JavaScript | `public/js/app.js` : thème, messages, formulaires, sans bibliothèque |
+| 4 — PHP côté serveur | `app/controllers/`, `app/models/`, `config/database.php` |
+
+### Statut de la décision
+
+Confirmé par le groupe le 6 décembre 2026 : **PHP est attendu pour ce
+projet**. La pile reste HTML5, CSS3, JavaScript et Bootstrap 5 côté
+navigateur, PHP 8 avec PDO et MariaDB côté serveur.
+
+À noter pour la précision : MariaDB plutôt que MySQL vient d'une
+recommandation orale de l'enseignant, pas d'un document écrit. Le code
+n'utilise que du SQL standard via PDO et fonctionne indifféremment sur
+l'un ou l'autre.

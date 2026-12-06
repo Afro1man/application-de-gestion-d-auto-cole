@@ -285,7 +285,16 @@ Quelques candidats illustrent chaque règle de gestion :
 
 Le projet ne contient pas de pages `.html` que l'on ouvrirait en
 double-cliquant. Ce n'est pas un oubli : c'est la conséquence directe de
-la pile imposée par le cahier des charges.
+deux exigences de la fiche projet.
+
+La fiche ne nomme aucune technologie — ni PHP, ni MySQL, ni Bootstrap.
+Mais elle demande, mot pour mot, une **« base de données + script de
+données de test, authentification et rôles »** et des **« conditions
+d'inscription à l'examen vérifiées côté serveur »**. Ces deux phrases
+écartent à elles seules un site fait de pages `.html` statiques : il n'y
+a ni serveur pour vérifier quoi que ce soit, ni base de données à
+interroger. Il faut donc un langage exécuté côté serveur — ici PHP 8 —
+et un vrai serveur de base de données.
 
 Une page `.html` est un fichier figé : le serveur l'envoie tel quel. Nos
 pages, elles, changent à chaque visite — le nombre de candidats, le nom

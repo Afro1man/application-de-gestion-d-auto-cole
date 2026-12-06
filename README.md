@@ -27,6 +27,11 @@ La fiche projet officielle du groupe est transcrite dans
 écrans à réaliser, scénario de démonstration de la soutenance, jalons et
 livrables.
 
+Le partage du travail entre les deux membres du groupe — qui réalise
+quel module, comment éviter les conflits Git, et le suivi de ce qui est
+fait — est décrit dans
+[docs/repartition-des-taches.md](docs/repartition-des-taches.md).
+
 ---
 
 ## Technologies utilisées
@@ -274,6 +279,13 @@ Quelques candidats illustrent chaque règle de gestion :
       menu adapté au rôle, pages 403 et déconnexion sécurisée
 - [ ] **Étape 7** — CRUD : Candidat, CategoriePermis, Moniteur, Vehicule,
       Seance, Presence, Paiement, Examen, Resultat
+      — *vague 1 faite* : socle de validation côté serveur
+      (`app/outils/Validateur.php`, miroir des contraintes `CHECK`),
+      pagination des listes, module **Candidats** complet (liste avec
+      recherche et filtre, fiche, création, modification, suppression)
+      et **Catégories de permis** en écriture, réservé au gérant.
+      Restent sept modules, répartis dans
+      [docs/repartition-des-taches.md](docs/repartition-des-taches.md)
 - [ ] **Étape 8** — Logique métier (heures, paiements, éligibilité aux examens)
 - [ ] **Étape 9** — Intégration de FullCalendar
 - [ ] **Étape 10** — Tableaux de bord par rôle

@@ -278,6 +278,57 @@ L'historique est conservé : une compétence peut être réévaluée à chaque
 séance, et la fiche de progression n'affiche que la dernière appréciation,
 obtenue par `ROW_NUMBER()` classé sur la date de séance décroissante.
 
+---
+
+## 10. Choix techniques de la connexion PDO (6 décembre 2026)
+
+### MariaDB, confirmé par l'enseignant
+
+L'enseignant recommande **MariaDB**. C'est déjà le serveur utilisé : celui
+fourni par XAMPP, en version 10.4.32. Tous les scripts ont été exécutés
+dessus. Le code reste compatible MySQL 8, aucune syntaxe propriétaire
+n'étant employée.
+
+### Les montants arrivent en PHP sous forme de chaînes
+
+Point vérifié par les tests, et important pour le module Paiements : même
+avec `PDO::ATTR_STRINGIFY_FETCHES` à `false`, une colonne `DECIMAL` est
+renvoyée **en chaîne de caractères**, et non en nombre.
+
+```
+frais_formation -> string "150000.00"
+```
+
+Ce n'est pas un défaut mais une protection : un `float` PHP ne peut pas
+représenter exactement un décimal, et arrondir des montants en francs CFA
+produirait des écarts de caisse. **Conséquence pour la suite** : ne jamais
+additionner des montants en PHP avec `+` sur de longues listes ; faire les
+totaux en SQL avec `SUM()`, ou utiliser `bcadd()`. Les identifiants, eux,
+arrivent bien en entiers.
+
+### Mode strict activé à la connexion
+
+La connexion exécute :
+
+```sql
+SET SESSION sql_mode = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION'
+```
+
+Sans cela, MariaDB tronque en silence une valeur trop longue : un nom de
+60 caractères inséré dans un `VARCHAR(50)` serait coupé sans avertissement.
+Avec le mode strict, l'insertion est refusée (erreur 1406), ce qui a été
+vérifié par un test.
+
+### La session doit démarrer avant tout affichage
+
+Si le moindre octet a déjà été envoyé au navigateur, PHP refuse **en
+silence** d'appliquer le nom et les options du cookie de session : la
+session démarrerait alors sans `httponly` ni `samesite`, donc sans les
+protections exigées. `Session::demarrer()` lève donc une exception
+explicite dans ce cas, en nommant le fichier et la ligne responsables.
+`public/index.php` devra appeler `Session::demarrer()` en toute première
+instruction.
+
 ### Remarque sur les identifiants de connexion
 
 La collation `utf8mb4_unicode_ci` étant insensible à la casse, `gerant.test`

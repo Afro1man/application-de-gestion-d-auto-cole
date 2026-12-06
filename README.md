@@ -31,7 +31,8 @@ livrables.
 - **Front-end** : HTML5, CSS3, JavaScript, Bootstrap 5
 - **Back-end** : PHP 8+ avec PDO
 - **Architecture** : MVC (Modèle — Vue — Contrôleur)
-- **Base de données** : MySQL / MariaDB
+- **Base de données** : **MariaDB** 10.4, recommandée par l'enseignant et
+  fournie par XAMPP (le code reste compatible MySQL 8)
 - **Calendrier interactif** : FullCalendar
 - **Environnement local** : XAMPP ou WAMP (Apache + PHP + MySQL)
 
@@ -47,8 +48,10 @@ AUTO_ECOLE_G11/
 │   ├── views/         Vues : gabarits HTML affichés à l'utilisateur
 │   └── middleware/    Filtres : authentification, vérification des rôles, CSRF
 ├── config/
-│   ├── database.php         Création de la connexion PDO
-│   └── config.example.php   Modèle de configuration à copier en config.php
+│   ├── config.example.php   Modèle de configuration à copier en config.php
+│   ├── configuration.php    Lecture de la configuration par clé pointée
+│   ├── database.php         Connexion PDO unique (singleton)
+│   └── session.php          Sessions sécurisées et jeton CSRF
 ├── public/            Seul dossier exposé au serveur web (racine publique)
 │   ├── css/           Feuilles de style du projet
 │   ├── js/            Scripts JavaScript (dont le calendrier)
@@ -59,6 +62,7 @@ AUTO_ECOLE_G11/
 │   └── donnees_test.sql   Jeu de données de test
 ├── docs/              Documentation, rapport, captures d'écran
 ├── routes/            Table des routes de l'application
+├── tests/             Tests des règles de gestion (livrable du jalon 4)
 ├── storage/           Fichiers générés (journaux, reçus) — non versionné
 ├── .gitignore
 └── README.md
@@ -213,7 +217,9 @@ Quelques candidats illustrent chaque règle de gestion :
       43 utilisateurs, 24 candidats, 20 moniteurs, 20 véhicules,
       75 séances, 320 présences, 42 paiements, 20 examens, 24 résultats,
       288 évaluations de compétences
-- [ ] **Étape 4** — Connexion PHP/PDO (`config/database.php`)
+- [x] **Étape 4** — Connexion PHP/PDO (`config/database.php`), lecture de la
+      configuration, sessions sécurisées et jeton CSRF —
+      39 tests automatisés, tous verts
 - [ ] **Étape 5** — Routeur MVC et contrôleur de base
 - [ ] **Étape 6** — Authentification et gestion des rôles
 - [ ] **Étape 7** — CRUD : Candidat, CategoriePermis, Moniteur, Vehicule,

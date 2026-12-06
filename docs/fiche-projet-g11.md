@@ -158,7 +158,7 @@ soutenance :
 | Dépôt Git distant partagé | livrable du jalon 1 ; demande une action manuelle (création du dépôt sur GitHub) |
 | Rapport PDF | livrable du jalon 4 |
 | Tag `v1.0` | livrable du jalon 4 |
-| Choix des 2 bonus | impossible sans l'onglet « Projets » |
+| Choix des 2 bonus | **Tranché le 6 décembre 2026** faute d'onglet « Projets » : assistant de planification et documents PDF, plus les graphiques Chart.js en supplément. Voir [bonus-et-exigences.md](bonus-et-exigences.md) — choix du binôme, à confirmer auprès de l'enseignant. |
 | ~~Troisième membre du groupe~~ | **Tranché le 6 décembre 2026** : le sujet avait été dimensionné pour un trinôme, mais le projet est finalement réalisé **en binôme** par Djibo Tahirou Mariam et Saley Issa Abdoul Malik. Le périmètre élargi est conservé, et l'exigence des 8 tables liées est largement dépassée : il y en a 14. |
 
 ### Divergences de forme avec le cahier des charges initial

@@ -200,7 +200,7 @@ Quelques candidats illustrent chaque règle de gestion :
 |---|---|---|
 | **1 — Analyse et conception** | Cahier des charges, diagramme de cas d'utilisation, MCD / MLD, maquettes, dépôt Git partagé | partiel : cahier des charges fait, le reste à produire |
 | **2 — Socle technique** | Base de données + données de test, authentification et rôles, CRUD de référence, gabarit responsive | base de données et données de test faites |
-| **3 — Cœur métier** | Planning sans conflit, paiements par tranches, progression, examens sous conditions, **2 bonus** | à faire |
+| **3 — Cœur métier** | Planning sans conflit, paiements par tranches, progression, examens sous conditions, **2 bonus** (assistant de planification, documents PDF) | à faire |
 | **4 — Finalisation** | Tableau de bord, sécurité (CSRF, XSS, droits), tests des règles, README, rapport PDF, tag `v1.0`, soutenance | à faire |
 
 ## Avancement de la réalisation

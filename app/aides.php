@@ -135,8 +135,9 @@ if (!function_exists('icone')) {
      *
      * Les icônes sont écrites directement dans la page plutôt que chargées
      * depuis une police d'icônes en ligne : l'application reste ainsi
-     * entièrement fonctionnelle sans connexion internet, ce qui est
-     * important le jour de la soutenance.
+     * entièrement fonctionnelle sans connexion internet. Le dossier rendu
+     * doit s'installer et tourner tel quel chez le correcteur, sans
+     * dépendre d'un service en ligne qui pourrait être inaccessible.
      */
     function icone(string $nom, int $taille = 20, string $classe = ''): string
     {

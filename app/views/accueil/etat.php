@@ -3,8 +3,9 @@
  * Vue — état du système
  *
  * Page de diagnostic : elle montre que PHP, MariaDB et la session
- * fonctionnent ensemble. Pratique pour vérifier l'installation sur un
- * autre poste, et le jour de la soutenance.
+ * fonctionnent ensemble. C'est la première page à ouvrir après avoir
+ * installé le dossier sur un autre poste : si elle affiche les versions
+ * et la volumétrie, toute la chaîne fonctionne.
  *
  * Variables fournies par AccueilControleur::etat() :
  *   $technique   versions et réglages du serveur

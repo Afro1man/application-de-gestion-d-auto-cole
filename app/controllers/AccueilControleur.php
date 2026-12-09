@@ -6,8 +6,9 @@ declare(strict_types=1);
  * Contrôleur de l'accueil — AUTO_ECOLE_G11
  *
  * Affiche la page d'accueil et la page de diagnostic « État du système ».
- * Cette dernière sert à vérifier en un coup d'œil, le jour de la
- * soutenance, que PHP et MariaDB communiquent correctement.
+ * Cette dernière sert à vérifier en un coup d'œil, sur le poste où le
+ * dossier vient d'être installé, que PHP et MariaDB communiquent
+ * correctement.
  *
  * Groupe n° 11 — Djibo Tahirou Mariam, Saley Issa Abdoul Malik
  */

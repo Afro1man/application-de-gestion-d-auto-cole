@@ -415,10 +415,11 @@ pour ne perdre aucune précision. Les totaux sont donc calculés par MariaDB
 ### Bootstrap servi en local
 
 Bootstrap 5.3.3 est enregistré dans `public/vendor/bootstrap/` au lieu
-d'être chargé depuis un CDN. Si la salle de soutenance n'a pas d'internet,
-l'application garde exactement la même apparence. Même raisonnement pour
-les icônes, dessinées en SVG directement dans la page plutôt que chargées
-depuis une police en ligne.
+d'être chargé depuis un CDN. Le dossier rendu doit s'installer et tourner
+tel quel chez le correcteur : aucune dépendance à télécharger, et la même
+apparence même sans connexion internet. Même raisonnement pour les icônes,
+dessinées en SVG directement dans la page plutôt que chargées depuis une
+police en ligne, et pour FullCalendar à l'étape 9.
 
 ### Thème clair et sombre
 
@@ -515,9 +516,10 @@ l'étape 10.
 La page de connexion propose la liste des comptes de démonstration, avec
 le mot de passe commun, **uniquement lorsque `Configuration::enDeveloppement()`
 renvoie vrai**. Le bloc disparaît dès que l'application passe en
-production. Il est là pour la soutenance : passer d'un rôle à l'autre sans
-aller chercher les identifiants dans le README. Le mot de passe, lui,
-n'est jamais prérempli automatiquement.
+production. Il sert à passer d'un rôle à l'autre sans aller chercher les
+identifiants dans le README : pratique pendant le développement, et pour
+qui installe le dossier et veut essayer les quatre rôles. Le mot de passe,
+lui, n'est jamais prérempli automatiquement.
 
 ---
 
@@ -526,8 +528,8 @@ n'est jamais prérempli automatiquement.
 La question s'est posée deux fois pendant le développement : la fiche
 projet ne nomme aucune technologie, et tous les TP du module faits
 jusque-là sont en HTML/CSS/JavaScript pur. Voici la réponse, avec ses
-pièces justificatives, pour qu'elle puisse être donnée telle quelle à la
-soutenance.
+pièces justificatives, pour qu'elle puisse être reprise telle quelle dans
+le rapport remis avec le dossier.
 
 ### Ce que la fiche projet dit — et ne dit pas
 

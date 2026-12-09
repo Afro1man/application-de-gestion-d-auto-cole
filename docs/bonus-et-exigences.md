@@ -36,9 +36,9 @@ Au lieu de se contenter de refuser une séance en conflit, l'application
 
 **Pourquoi celui-là.** C'est le prolongement direct du premier point
 technique de la fiche, « détection des conflits de créneau sur trois
-ressources ». Et il s'enchâsse dans le scénario de soutenance imposé : le
-conflit de moniteur est refusé, puis l'assistant propose immédiatement le
-créneau suivant. On passe d'un message d'erreur à une aide à la décision.
+ressources ». Et il s'enchâsse dans le scénario de démonstration imposé
+par la fiche : le conflit de moniteur est refusé, puis l'assistant propose
+immédiatement le créneau suivant. On passe d'un message d'erreur à une aide à la décision.
 
 **Mise en œuvre.** Une requête qui balaie les créneaux de la plage
 d'ouverture (`heure_ouverture` à `heure_fermeture` dans `Configuration`),
@@ -63,8 +63,9 @@ Génération de vrais fichiers PDF téléchargeables :
 **Pourquoi celui-là.** Le cahier des charges demande de « générer les
 reçus » sans préciser de format : un PDF dépasse l'attendu. Le livret de
 progression, lui, n'est demandé nulle part et met en valeur les trois tables
-de compétences. C'est enfin le bonus le plus démonstratif à l'oral : un
-document imprimable sort de l'application sous les yeux du jury.
+de compétences. C'est enfin le bonus dont le résultat se constate le plus
+facilement : le correcteur obtient un document imprimable, qu'il peut
+joindre à son évaluation sans avoir à lire une ligne de code.
 
 **Mise en œuvre.** Bibliothèque PHP autonome, sans dépendance système, du
 type FPDF (un seul fichier à déposer dans le projet, pas de Composer

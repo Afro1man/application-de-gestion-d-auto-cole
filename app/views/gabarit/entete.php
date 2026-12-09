@@ -165,7 +165,8 @@ $modulesAVenir = $filtrerParRole($modulesAVenir, 3);
 
     <?php /* Bootstrap est servi depuis le projet et non depuis un CDN :
              l'application garde exactement la même apparence sans
-             connexion internet, ce qui sécurise la soutenance. */ ?>
+             connexion internet. Le dossier rendu doit s'installer et
+             tourner tel quel, sans aucun téléchargement préalable. */ ?>
     <link rel="stylesheet" href="<?= url('/vendor/bootstrap/bootstrap.min.css') ?>">
     <?php /* Notre feuille de style vient APRÈS celle de Bootstrap : à
              priorité égale, la dernière règle lue l'emporte, nos

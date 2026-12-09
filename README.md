@@ -24,8 +24,7 @@ organisation des examens et consultation des résultats.
 
 La fiche projet officielle du groupe est transcrite dans
 [docs/fiche-projet-g11.md](docs/fiche-projet-g11.md) : modules attendus,
-écrans à réaliser, scénario de démonstration de la soutenance, jalons et
-livrables.
+écrans à réaliser, scénario de démonstration, jalons et livrables.
 
 Le partage du travail entre les deux membres du groupe — qui réalise
 quel module, comment éviter les conflits Git, et le suivi de ce qui est
@@ -254,7 +253,14 @@ Quelques candidats illustrent chaque règle de gestion :
 | **1 — Analyse et conception** | Cahier des charges, diagramme de cas d'utilisation, MCD / MLD, maquettes, dépôt Git partagé | partiel : cahier des charges fait, le reste à produire |
 | **2 — Socle technique** | Base de données + données de test, authentification et rôles, CRUD de référence, gabarit responsive | base de données et données de test faites |
 | **3 — Cœur métier** | Planning sans conflit, paiements par tranches, progression, examens sous conditions, **2 bonus** (assistant de planification, documents PDF) | à faire |
-| **4 — Finalisation** | Tableau de bord, sécurité (CSRF, XSS, droits), tests des règles, README, rapport PDF, tag `v1.0`, soutenance | à faire |
+| **4 — Finalisation** | Tableau de bord, sécurité (CSRF, XSS, droits), tests des règles, README, rapport PDF, tag `v1.0`, soutenance * | à faire |
+
+\* La fiche projet liste « Soutenance » au jalon 4, mais le projet a été
+présenté comme un TP à rendre, sans restitution orale. Ce point reste à
+confirmer auprès de l'enseignant ; voir la note du 9 décembre 2026 en tête
+de [docs/fiche-projet-g11.md](docs/fiche-projet-g11.md). Le travail est
+orienté vers le dossier livré : il doit s'installer et tourner tel quel
+chez le correcteur.
 
 ## Avancement de la réalisation
 
@@ -350,8 +356,8 @@ et une seule couleur d'accent.
   déclarés une seule fois au début de `public/css/style.css`, ce qui
   permet de changer l'identité visuelle sans toucher au reste du code.
 - **Bootstrap servi en local** (`public/vendor/bootstrap/`) plutôt que
-  depuis un CDN : l'application garde la même apparence sans connexion
-  internet, ce qui sécurise la démonstration de la soutenance.
+  depuis un CDN : aucune dépendance à télécharger, et la même apparence
+  même sans connexion internet. Le dossier s'installe et tourne tel quel.
 - **Accessibilité** : lien d'évitement vers le contenu, contours de focus
   visibles au clavier, libellés sur les boutons sans texte, respect du
   réglage « réduire les animations ».

@@ -19,9 +19,10 @@ plutôt que de se le dire oralement :
 2. **Les conflits.** À deux sur les mêmes fichiers, on passe plus de
    temps à réconcilier des versions qu'à programmer. Un découpage net
    supprime le problème au lieu de le gérer.
-3. **La soutenance.** Le jury interroge indifféremment l'un ou l'autre.
-   Savoir qui a écrit quoi permet de préparer, et surtout de se relire
-   mutuellement.
+3. **Le rendu.** Ce qui est évalué, c'est le dossier livré : il doit
+   s'installer et tourner tel quel chez le correcteur. Un module écrit à
+   moitié par l'un et à moitié par l'autre, que personne n'a relu en
+   entier, est précisément ce qui casse au moment de l'installation.
 
 ---
 
@@ -64,10 +65,11 @@ architecture MVC, pour deux raisons :
 - **Techniquement**, chaque fonctionnalité traverse les trois couches.
   Personne ne peut avancer sans attendre l'autre, et les deux modifient
   les mêmes fichiers en même temps.
-- **À l'oral**, aucun des deux ne sait expliquer une fonctionnalité de
-  bout en bout. Le jury demande « comment un paiement est-il
-  enregistré ? » et la réponse se joue à deux voix, ce qui donne
-  l'impression que personne ne maîtrise.
+- **Pour dépanner**, aucun des deux ne connaît une fonctionnalité de
+  bout en bout. Le jour où l'enregistrement d'un paiement tombe en
+  panne, il faut réunir deux personnes pour seulement comprendre d'où
+  vient le problème — et la veille du dépôt, ce n'est pas toujours
+  possible.
 
 **Le découpage retenu est vertical : un module = un modèle + un
 contrôleur + ses vues + ses routes.** Chacun livre des tranches entières
@@ -222,8 +224,9 @@ git push -u origin module-moniteurs
 
 Sur GitHub, on ouvre une *pull request* vers `main`. L'autre la relit,
 puis on fusionne. **La relecture n'est pas une formalité** : c'est le
-moment où chacun découvre le code de l'autre, donc la préparation de la
-soutenance.
+seul moment où chacun découvre le code de l'autre, et donc la seule
+façon de pouvoir corriger le module de l'autre s'il est indisponible
+avant le dépôt.
 
 ### Trois règles de discipline
 
@@ -248,21 +251,28 @@ git add . ; git commit
 
 ---
 
-## Préparation de la soutenance
+## Avant le dépôt
 
-Le jury pose ses questions à qui il veut, pas forcément à l'auteur du
-code concerné. Trois conséquences :
+Ce qui est remis, c'est le dossier : il est évalué tel qu'il s'installe
+et tel qu'il tourne chez le correcteur, sans personne pour rattraper un
+détail oublié. Trois conséquences.
 
 1. **Chacun relit les modules de l'autre** au fur et à mesure, par les
    *pull requests*. C'est précisément pour cela que tout le code est
    commenté en détail, y compris les classes Bootstrap et les règles de
    style : les commentaires doivent permettre à celui qui n'a pas écrit
-   la ligne de l'expliquer.
-2. **Une séance de relecture croisée** est à prévoir avant le dépôt
-   final : chacun présente les modules de l'autre, l'autre corrige.
-3. **Le scénario de démonstration** (conflit de créneau refusé, puis
-   créneau proposé par l'assistant) traverse les deux domaines. Il se
-   répète à deux, en se passant la main à un endroit convenu.
+   la ligne de la corriger.
+2. **Une installation à blanc** est à faire avant le dépôt, sur un poste
+   où le projet n'a jamais tourné : cloner le dépôt, installer XAMPP,
+   importer `creation.sql` puis `donnees_test.sql`, copier
+   `config.example.php`, lancer `demarrer.bat`, et vérifier que la page
+   « État du système » répond. En suivant le README **à la lettre**,
+   sans utiliser ce qu'on sait déjà. C'est le seul moyen de découvrir
+   une étape manquante avant que le correcteur ne la découvre.
+3. **Le scénario de démonstration** décrit par la fiche (conflit de
+   créneau refusé, puis créneau proposé par l'assistant) traverse les
+   deux domaines. Il doit fonctionner de bout en bout sur cette
+   installation neuve, avec les seules données de test livrées.
 
 ---
 
@@ -306,5 +316,6 @@ rapport PDF.
 
 - [ ] Relecture croisée de tous les modules
 - [ ] Rapport PDF
-- [ ] Répétition du scénario de soutenance
+- [ ] Installation à blanc sur un poste neuf, README suivi à la lettre
+- [ ] Scénario de démonstration vérifié sur cette installation neuve
 - [ ] Bonus n° 3 — graphiques Chart.js *(si le temps le permet)*

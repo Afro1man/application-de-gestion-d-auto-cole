@@ -11,6 +11,22 @@ prime.
 > « Fiche G11 ». Ces deux onglets restent à récupérer : ils contiennent
 > notamment la liste des bonus parmi lesquels le groupe doit en choisir deux.
 
+> **Note du 9 décembre 2026 — la mention « Soutenance » est à confirmer.**
+> L'utilisateur a indiqué qu'il s'agit d'un **TP à rendre à la fin du
+> programme du module**, sans soutenance orale : ce qui est évalué est le
+> dossier livré, qui doit s'installer et tourner tel quel chez le
+> correcteur. Or la transcription ci-dessous, au jalon 4, porte bien le
+> mot « Soutenance », et l'objectif du projet décrit un « scénario de
+> démonstration ».
+>
+> Le texte transcrit **n'a pas été modifié** : ce document est une pièce
+> justificative, il doit rester le reflet exact de ce qui a été remis au
+> groupe. La contradiction est donc signalée ici plutôt que corrigée.
+> **Ce point reste à vérifier auprès de l'enseignant** : soit la fiche
+> est périmée sur ce point, soit une restitution est attendue malgré
+> tout. Le reste du projet a été réorienté vers le rendu écrit en
+> attendant cette confirmation.
+
 ---
 
 ## Identification

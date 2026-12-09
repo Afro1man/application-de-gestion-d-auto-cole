@@ -56,7 +56,7 @@
 --  Essentiel dans la fiche projet du groupe : DomaineCompetence, Competence
 --  et Evaluation. Sans elles, le moniteur ne pourrait pas évaluer les
 --  compétences d'un candidat, ce qui est exigé par la fiche et fait partie
---  du scénario de démonstration de la soutenance.
+--  du scénario de démonstration qu'elle décrit.
 --
 --  Le total est donc de 14 tables, pour un minimum de 8 exigé.
 --

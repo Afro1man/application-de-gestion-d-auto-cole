@@ -138,9 +138,11 @@ $bloque = $secondes_restantes > 0;
              Comptes de démonstration.
              Affichés UNIQUEMENT en environnement de développement : le
              test Configuration::enDeveloppement() les fait disparaître
-             dès que l'application passe en production. Ils servent à la
-             soutenance, pour montrer chaque rôle sans chercher les
-             identifiants dans le README.
+             dès que l'application passe en production. Ils permettent de
+             passer d'un rôle à l'autre sans aller chercher les
+             identifiants dans le README — utile pendant le
+             développement, et pour qui installe le dossier et veut
+             essayer les quatre rôles.
              ------------------------------------------------------------- -->
         <hr class="ae-separateur">
 
